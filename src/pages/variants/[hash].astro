@@ -9,7 +9,7 @@ const row = (label: string, f: (b: (typeof group)[number]) => unknown) => ({ lab
 const rows = [
   row("Model", (b) => mainModel(b.manifest)),
   row("Template", (b) => b.manifest.template.version),
-  row("Checks", (b) => (b.failing ? "FAILED" : "pass")),
+  row("Checks", (b) => (b.failing ? "❌" : "✅")),
   row("Arguments", (b) => b.manifest.stats.arguments),
   row("Claims", (b) => b.manifest.stats.claims),
   row("Reconstructed", (b) => b.manifest.stats.reconstructed),
