@@ -1,0 +1,43 @@
+# Argunauts gallery
+
+Static site listing comprehensive argumentation analyses (CAAs) made with the
+[Argunauts template](https://github.com/debatelab/argunauts-template), from their
+showcase releases (RFC 0015). Served at <https://debatelab.github.io/argunauts-gallery>.
+
+## Add a CAA
+
+In the CAA repository (public, GitHub): fill in `showcase.yaml`, tag `showcase-<n>`,
+run `just showcase-export`, attach `showcase.tar.gz` to the release. Then add one
+entry to [`gallery.yaml`](gallery.yaml) in a pull request:
+
+```yaml
+entries:
+  - repo: <owner>/<repo>
+    release: showcase-<n>
+```
+
+## Develop
+
+Node 22.23 or later (`.nvmrc`).
+
+```sh
+npm ci
+npm run fetch        # gallery.yaml → .cache/bundles/ (fixtures/ while `fixtures: true`)
+npm test
+npm run dev          # or: npm run build && npm run preview
+npm run fake         # regenerate the four fake bundles in fixtures/
+```
+
+| File | Role |
+|---|---|
+| `scripts/fetch.ts` | Downloads release assets (`gh`), or unpacks `fixtures/` |
+| `scripts/fake-bundles.ts` | Four seeded fake bundles for development and tests |
+| `src/schema.ts` | Bundle schema 1, copied from the template (`harness/toolkit/src/showcase/schema.ts`) |
+| `src/bundles.ts` | Loads, checks and groups bundles |
+| `src/argdown.ts` | Argdown's own export to `<argdown-map>`, plus verdict colours |
+| `src/pages/` | Index, CAA pages (overview, map, arguments, corpus, process), variants |
+
+## Design
+
+Starlight defaults, a few CSS variables in `src/styles.css`, no client-side code
+of our own. Design decisions are recorded here once real CAAs are in the gallery.

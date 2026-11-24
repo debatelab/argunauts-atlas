@@ -1,0 +1,35 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { bundle, loadBundles } from "../../../bundles.ts";
+import { caaSidebar } from "../../../nav.ts";
+
+export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const { spec, runs, template, built } = b.manifest;
+const n = (x: number) => x.toLocaleString("en");
+---
+<StarlightPage frontmatter={{ title: `Process: ${b.manifest.title}` }} sidebar={caaSidebar(b)}>
+  <h2>Settings</h2>
+  <table>
+    <tr><td>Profile</td><td>{spec.profile ?? "default"}</td></tr>
+    <tr><td>Formalize</td><td>{spec.formalize}</td></tr>
+    <tr><td>Breaking changes need approval</td><td>{spec.approve_breaking_changes ? "yes" : "no"}</td></tr>
+    <tr><td>Screening</td><td>{spec.screening ? "on" : "off"}</td></tr>
+    <tr><td>Template</td><td>{template.version} ({template.commit.slice(0, 7)})</td></tr>
+    <tr><td>Exported</td><td>{built.at.slice(0, 10)}, Argdown {built.argdown}</td></tr>
+  </table>
+
+  <h2>Runs</h2>
+  <table>
+    <tr><td>Runs / sessions</td><td>{runs.runs} / {runs.sessions}</td></tr>
+    <tr><td>Period</td><td>{runs.first?.slice(0, 10)} – {runs.last?.slice(0, 10)}</td></tr>
+    <tr><td>Wall time</td><td>{runs.wall_minutes} min</td></tr>
+    <tr><td>Human turns</td><td>{runs.human_turns}</td></tr>
+    <tr><td>Tokens in / out</td><td>{n(runs.tokens.input)} / {n(runs.tokens.output)}</td></tr>
+  </table>
+
+  <h2>Models by role</h2>
+  <table>{Object.entries(runs.models_by_role).map(([role, models]) => <tr><td>{role}</td><td>{models.join(", ")}</td></tr>)}</table>
+
+  {b.rfcs.length > 0 && <><h2>Project RFCs</h2><ul>{b.rfcs.map((t) => <li>{t}</li>)}</ul></>}
+</StarlightPage>

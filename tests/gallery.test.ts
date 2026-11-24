@@ -1,0 +1,51 @@
+// Run `npm run fake && npm run fetch -- --fixtures` first (CI does).
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { COLORS, render } from "../src/argdown.ts";
+import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
+
+const bundles = loadBundles();
+const get = (name: string) => bundles.find((b) => b.id === `fake-${name}-showcase-1`)!;
+
+describe("fake bundles", () => {
+  it("all four load and are eligible", () => {
+    expect(bundles.map((b) => b.id).sort()).toEqual(
+      ["large", "medium", "medium-variant", "small"].map((n) => `fake-${n}-showcase-1`));
+    expect(bundles.every((b) => b.fake)).toBe(true);
+  });
+
+  it("medium and medium-variant form one variant group", () => {
+    expect(get("medium").variant).toBe(get("medium-variant").variant);
+    expect(new Set(bundles.map((b) => b.variant)).size).toBe(3);
+  });
+
+  it("only medium-variant is failing", () => {
+    expect(bundles.filter((b) => b.failing).map((b) => b.id)).toEqual(["fake-medium-variant-showcase-1"]);
+  });
+
+  it("an unsupported schema version is skipped", () => {
+    const dir = join(mkdtempSync(join(tmpdir(), "gallery-")), "x");
+    cpSync(join(CACHE, "fake-small-showcase-1"), dir, { recursive: true });
+    const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...m, schema: 2 }));
+    expect(loadBundle(dir, "x")).toBeNull();
+  });
+});
+
+describe("maps", () => {
+  it("the large map has a node for every argument", async () => {
+    const b = get("large");
+    const { svg, html } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
+    expect(html).toContain("<argdown-map");
+    for (let i = 1; i <= b.manifest.stats.arguments; i++) expect(svg).toContain(`Argument ${i}<`);
+  });
+
+  it("ungrounded edges and formalized arguments are coloured from the verdicts", async () => {
+    const b = get("medium");
+    const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
+    expect(svg).toContain(`fill="${COLORS.pass}"`);
+    expect(svg).toContain(`stroke="${COLORS.fail}"`);
+  });
+});

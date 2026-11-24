@@ -1,0 +1,26 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { loadBundles, mainModel } from "../../bundles.ts";
+import { url } from "../../nav.ts";
+
+export const getStaticPaths = () => [...new Set(loadBundles().map((b) => b.variant))].map((hash) => ({ params: { hash } }));
+const group = loadBundles().filter((b) => b.variant === Astro.params.hash);
+const row = (label: string, f: (b: (typeof group)[number]) => unknown) => ({ label, cells: group.map(f) });
+const rows = [
+  row("Model", (b) => mainModel(b.manifest)),
+  row("Template", (b) => b.manifest.template.version),
+  row("Checks", (b) => (b.failing ? "FAILED" : "pass")),
+  row("Arguments", (b) => b.manifest.stats.arguments),
+  row("Claims", (b) => b.manifest.stats.claims),
+  row("Reconstructed", (b) => b.manifest.stats.reconstructed),
+  row("Formalized", (b) => b.manifest.stats.formalized),
+  row("Tokens in / out", (b) => `${b.manifest.runs.tokens.input.toLocaleString("en")} / ${b.manifest.runs.tokens.output.toLocaleString("en")}`),
+];
+---
+<StarlightPage frontmatter={{ title: "Variants", description: "CAAs of the same source texts", tableOfContents: false }}>
+  <p>These CAAs analyse the same source texts.</p>
+  <table>
+    <tr><th></th>{group.map((b) => <th><a href={url(`/caa/${b.id}/`)}>{b.manifest.title}</a></th>)}</tr>
+    {rows.map((r) => <tr><td>{r.label}</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+  </table>
+</StarlightPage>

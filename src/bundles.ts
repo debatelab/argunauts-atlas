@@ -1,0 +1,76 @@
+/** Unpacked bundles in .cache/bundles/<id>/ (written by scripts/fetch.ts), parsed and checked. */
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Annotations, Manifest, SCHEMA, Verdicts } from "./schema.ts";
+
+export const CACHE = ".cache/bundles";
+
+export interface Bundle {
+  id: string; // <owner>-<repo>-<release>
+  dir: string;
+  fake: boolean;
+  manifest: Manifest;
+  verdicts: Verdicts;
+  annotations: Record<string, Annotations>; // by doc name
+  arguments: string[]; // argument slugs (file names in reconstructions/arguments/)
+  rfcs: string[]; // first headings of process/rfcs/*.md
+  variant: string; // variant hash
+  failing: boolean;
+}
+
+const read = (dir: string, file: string) => JSON.parse(readFileSync(join(dir, file), "utf8"));
+const names = (dir: string, ext: string) =>
+  existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).sort().map((f) => f.slice(0, -ext.length)) : [];
+
+/** Corpora with the same content hashes form a variant group (RFC 0015 Terms). */
+export function variantHash(m: Manifest): string {
+  const joined = m.corpus.map((c) => c.sha256).sort().join("\n");
+  return createHash("sha256").update(joined).digest("hex").slice(0, 12);
+}
+
+/** Loads one bundle; null (with a warning) if it is unsupported, malformed or ineligible (RFC 0015 §6.4). */
+export function loadBundle(dir: string, id: string): Bundle | null {
+  try {
+    const raw = read(dir, "manifest.json");
+    if (raw.schema !== SCHEMA) throw new Error(`unsupported bundle schema ${raw.schema}`);
+    const manifest = Manifest.parse(raw);
+    if (manifest.corpus.some((c) => !c.citation.trim())) throw new Error("corpus file without citation");
+    if (manifest.runs.runs === 0) throw new Error("no run stats");
+    const docs = names(join(dir, "annotations"), ".json");
+    return {
+      id, dir, manifest,
+      fake: existsSync(join(dir, "..", `${id}.fake`)),
+      verdicts: Verdicts.parse(read(dir, "checks/verdicts.json")),
+      annotations: Object.fromEntries(docs.map((d) => [d, Annotations.parse(read(dir, `annotations/${d}.json`))])),
+      arguments: names(join(dir, "reconstructions/arguments"), ".argdown"),
+      rfcs: names(join(dir, "process/rfcs"), ".md").map((f) =>
+        /^#\s+(.+)$/m.exec(readFileSync(join(dir, "process/rfcs", `${f}.md`), "utf8"))?.[1] ?? f),
+      variant: variantHash(manifest),
+      failing: !manifest.checks.all_validate,
+    };
+  } catch (e) {
+    console.warn(`gallery: skipping ${id}: ${(e as Error).message}`);
+    return null;
+  }
+}
+
+let cache: Bundle[] | undefined;
+
+/** All loadable bundles, sorted by title. */
+export function loadBundles(root = CACHE): Bundle[] {
+  if (cache && root === CACHE) return cache;
+  const ids = existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const all = ids.map((id) => loadBundle(join(root, id), id)).filter((b): b is Bundle => b !== null)
+    .sort((a, b) => a.manifest.title.localeCompare(b.manifest.title));
+  if (root === CACHE) cache = all;
+  return all;
+}
+
+export const bundle = (id: string) => loadBundles().find((b) => b.id === id)!;
+export const variants = (b: Bundle) => loadBundles().filter((x) => x.variant === b.variant);
+
+/** Main model of a bundle: the model of its most active role. */
+export function mainModel(m: Manifest): string {
+  return m.runs.models_by_role["project-manager"]?.[0] ?? Object.values(m.runs.models_by_role)[0]?.[0] ?? "unknown";
+}

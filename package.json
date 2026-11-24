@@ -1,0 +1,32 @@
+{
+  "name": "argunauts-gallery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fake": "tsx scripts/fake-bundles.ts",
+    "fetch": "tsx scripts/fetch.ts",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "4.0.9",
+    "@types/node": "22.20.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "dependencies": {
+    "@argdown/node": "2.0.3",
+    "@argdown/web-components": "2.0.2",
+    "@astrojs/starlight": "0.43.1",
+    "astro": "7.4.13",
+    "js-yaml": "4.3.2",
+    "tar": "7.5.23",
+    "zod": "4.6.7"
+  }
+}

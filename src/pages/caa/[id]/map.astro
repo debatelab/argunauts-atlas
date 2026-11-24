@@ -1,0 +1,20 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import "@argdown/web-components/style.css";
+import { render } from "../../../argdown.ts";
+import { bundle, loadBundles } from "../../../bundles.ts";
+import { caaSidebar, url } from "../../../nav.ts";
+
+export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const { html } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
+---
+<StarlightPage frontmatter={{ title: `Map: ${b.manifest.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
+  <p class="legend"><span class="pass">reconstructed, formalized, checks pass</span> · <span class="fail">check fails or edge not grounded</span> · <span class="open">not reconstructed</span></p>
+  <Fragment set:html={html} />
+  {b.arguments.length > 0 && <>
+    <h2>Reconstructed arguments</h2>
+    <ul>{Object.entries(b.verdicts.arguments).map(([title, v]) => <li><a href={url(`/caa/${b.id}/arguments/${v.file.split("/").pop()!.replace(/\.argdown$/, "")}/`)}>{title}</a></li>)}</ul>
+  </>}
+</StarlightPage>
+<script>import "@argdown/web-components";</script>

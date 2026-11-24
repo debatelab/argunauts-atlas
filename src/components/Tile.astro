@@ -1,0 +1,24 @@
+---
+import { Badge } from "@astrojs/starlight/components";
+import { mainModel, variants, type Bundle } from "../bundles.ts";
+import { url } from "../nav.ts";
+
+interface Props { b: Bundle }
+const { b } = Astro.props;
+const m = b.manifest;
+const group = variants(b);
+---
+<article class="tile" data-failing={b.failing ? "" : undefined}>
+  <a href={url(`/caa/${b.id}/`)}><img src={url(`/thumbs/${b.id}.svg`)} alt={`Argument map of ${m.title}`} loading="lazy" /></a>
+  <h3><a href={url(`/caa/${b.id}/`)}>{m.title}</a></h3>
+  <div>
+    {b.failing ? <Badge text="checks failing" variant="danger" /> : <Badge text="checks pass" variant="success" />}
+    {b.fake && <Badge text="fake data" variant="caution" />}
+    {m.topics.map((t) => <Badge text={t} />)}
+  </div>
+  <p class="meta">
+    {m.stats.arguments} arguments · {m.stats.claims} claims · {m.stats.formalized} formalized<br />
+    {mainModel(m)} · template {m.template.version} · {m.runs.last?.slice(0, 10)}
+    {group.length > 1 && <><br /><a href={url(`/variants/${b.variant}/`)}>{group.length} variants</a></>}
+  </p>
+</article>

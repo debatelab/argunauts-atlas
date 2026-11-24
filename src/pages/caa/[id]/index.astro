@@ -1,0 +1,42 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Badge } from "@astrojs/starlight/components";
+import { bundle, loadBundles, mainModel } from "../../../bundles.ts";
+import { caaSidebar, url } from "../../../nav.ts";
+
+export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const m = b.manifest;
+const s = m.stats;
+---
+<StarlightPage frontmatter={{ title: m.title, description: m.summary }} sidebar={caaSidebar(b)}>
+  <p>
+    {b.failing ? <Badge text="checks failing" variant="danger" /> : <Badge text="checks pass" variant="success" />}
+    {b.fake && <Badge text="fake data" variant="caution" />}
+    {m.topics.map((t) => <Badge text={t} />)}
+  </p>
+  <p>{m.summary}</p>
+  <p>By {m.authors.map((a) => `${a.name} (${a.role})`).join(", ")}. <a href={`https://github.com/${m.repo}/tree/${m.release}`}>Repository at {m.release}</a>.</p>
+
+  <h2>Sources</h2>
+  <ul>{m.corpus.map((c) => <li>{c.citation} {c.url && <a href={c.url}>Source</a>} ({c.words} words)</li>)}</ul>
+
+  <h2>Analysis</h2>
+  <table>
+    <tr><td>Arguments</td><td>{s.arguments}</td></tr>
+    <tr><td>Claims</td><td>{s.claims}</td></tr>
+    <tr><td>Reconstructed</td><td>{s.reconstructed}</td></tr>
+    <tr><td>Formalized</td><td>{s.formalized}</td></tr>
+    <tr><td>Support / attack relations</td><td>{s.supports} / {s.attacks}</td></tr>
+    <tr><td>Annotated spans</td><td>{s.spans} ({Math.round(s.coverage * 100)}% of the text)</td></tr>
+  </table>
+  <p><a href={url(`/caa/${b.id}/map/`)}>Open the argument map</a></p>
+
+  <h2>Checks</h2>
+  <table>
+    {Object.entries(m.checks.checks).map(([c, o]) => <tr><td>{c}</td><td>{o === "passed" ? "passed" : <strong>FAILED</strong>}</td></tr>)}
+  </table>
+
+  <h2>Made with</h2>
+  <p>{mainModel(m)}, template {m.template.version}, {m.runs.runs} runs between {m.runs.first?.slice(0, 10)} and {m.runs.last?.slice(0, 10)}. <a href={url(`/caa/${b.id}/process/`)}>Process</a></p>
+</StarlightPage>

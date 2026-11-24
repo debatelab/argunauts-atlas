@@ -1,0 +1,30 @@
+---
+title: About
+description: What the gallery shows and how to add a CAA.
+---
+
+A **comprehensive argumentation analysis (CAA)** annotates the arguments in a set of
+source texts, maps them, and reconstructs and formalizes the key ones. Each CAA in
+this gallery was made with the
+[Argunauts template](https://github.com/debatelab/argunauts-template) by a team of
+AI agents, and is published by its repository as a *showcase release*.
+
+For each CAA the gallery shows the argument map, the reconstructions with their
+logical checks, the annotated passages of the source texts, and how the analysis
+was made: settings, models and runs.
+
+## Map colours
+
+- **Green**: argument reconstructed and formalized; its checks pass.
+- **Red**: a check fails (argument), or the edge is not grounded in the
+  reconstructions.
+- **Grey**: argument not reconstructed.
+
+## Add a CAA
+
+1. In the CAA repository (public, on GitHub): fill in `showcase.yaml`, tag
+   `showcase-<n>`, run `just showcase-export`, and attach `showcase.tar.gz` to the
+   release.
+2. Add `{ repo: <owner>/<repo>, release: showcase-<n> }` to
+   [`gallery.yaml`](https://github.com/debatelab/argunauts-gallery/blob/main/gallery.yaml)
+   in a pull request.

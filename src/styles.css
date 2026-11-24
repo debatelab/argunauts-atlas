@@ -1,0 +1,23 @@
+/* Minimal additions to Starlight's defaults. */
+:root {
+  --gallery-pass: #3a9d5d;
+  --gallery-fail: #d1495b;
+  --gallery-open: #9aa5b1;
+}
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.tile { display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--sl-color-gray-5); padding: 1rem; margin: 0 !important; }
+.tile h3 { margin: 0; font-size: var(--sl-text-h4); }
+.tile img { width: 100%; height: 9rem; object-fit: contain; background: white; border-radius: 0.25rem; }
+.tile .meta { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); margin: 0; }
+
+/* Failing CAAs are hidden on the index unless the box is checked (RFC 0015 §6.4). */
+body:has(#show-failing:not(:checked)) .tile[data-failing] { display: none; }
+
+.legend span::before { content: "■ "; }
+.legend .pass::before { color: var(--gallery-pass); }
+.legend .fail::before { color: var(--gallery-fail); }
+.legend .open::before { color: var(--gallery-open); }
+
+argdown-map { display: block; min-height: 24rem; }
+.span-text { white-space: pre-wrap; }

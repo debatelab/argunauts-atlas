@@ -1,0 +1,6 @@
+# Showcase releases in the gallery (RFC 0015 §6.2). Add a CAA: one entry, in a pull request.
+# Until real releases exist, the site is built from the fake bundles in fixtures/.
+fixtures: true
+entries: []
+#  - repo: debatelab/caa-censorship
+#    release: showcase-1
