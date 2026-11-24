@@ -25,3 +25,4 @@ body:has(#show-failing:not(:checked)) .tile[data-failing] { display: none; }
 
 argdown-map { display: block; min-height: 24rem; }
 .span-text { white-space: pre-wrap; }
+.variants :is(td, th):not(:first-child) { white-space: nowrap; }

@@ -3,24 +3,32 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { loadBundles, mainModel } from "../../bundles.ts";
 import { url } from "../../nav.ts";
 
-export const getStaticPaths = () => [...new Set(loadBundles().map((b) => b.variant))].map((hash) => ({ params: { hash } }));
-const group = loadBundles().filter((b) => b.variant === Astro.params.hash);
-const row = (label: string, f: (b: (typeof group)[number]) => unknown) => ({ label, cells: group.map(f) });
-const rows = [
-  row("Model", (b) => mainModel(b.manifest)),
-  row("Template", (b) => b.manifest.template.version),
-  row("Checks", (b) => (b.failing ? "❌" : "✅")),
-  row("Arguments", (b) => b.manifest.stats.arguments),
-  row("Claims", (b) => b.manifest.stats.claims),
-  row("Reconstructed", (b) => b.manifest.stats.reconstructed),
-  row("Formalized", (b) => b.manifest.stats.formalized),
-  row("Tokens in / out", (b) => `${b.manifest.runs.tokens.input.toLocaleString("en")} / ${b.manifest.runs.tokens.output.toLocaleString("en")}`),
-];
+// One page per group with more than one CAA.
+export const getStaticPaths = () => {
+  const hashes = loadBundles().map((b) => b.variant);
+  return [...new Set(hashes)].filter((h) => hashes.indexOf(h) !== hashes.lastIndexOf(h)).map((hash) => ({ params: { hash } }));
+};
+// Passing first, then newest run first.
+const group = loadBundles()
+  .filter((b) => b.variant === Astro.params.hash)
+  .sort((x, y) => Number(x.failing) - Number(y.failing) || (y.manifest.runs.last ?? "").localeCompare(x.manifest.runs.last ?? ""));
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 2 }).format;
 ---
-<StarlightPage frontmatter={{ title: "Variants", description: "CAAs of the same source texts", tableOfContents: false }}>
+<StarlightPage frontmatter={{ title: `Variants: ${group[0].manifest.title}`, template: "splash", description: "CAAs of the same source texts", tableOfContents: false }}>
   <p>These CAAs analyse the same source texts.</p>
-  <table>
-    <tr><th></th>{group.map((b) => <th><a href={url(`/caa/${b.id}/`)}>{b.manifest.title}</a></th>)}</tr>
-    {rows.map((r) => <tr><td>{r.label}</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+  <table class="variants">
+    <tr><th>CAA</th><th>Model</th><th>Template</th><th>Checks</th><th>Args / claims</th><th>Reconstr. / formal.</th><th>Tokens in / out</th></tr>
+    {group.map((b) => {
+      const m = b.manifest;
+      return <tr>
+        <td><a href={url(`/caa/${b.id}/`)}>{m.title}</a></td>
+        <td>{mainModel(m)}</td>
+        <td>{m.template.version}</td>
+        <td>{b.failing ? "❌" : "✅"}</td>
+        <td>{m.stats.arguments} / {m.stats.claims}</td>
+        <td>{m.stats.reconstructed} / {m.stats.formalized}</td>
+        <td>{compact(m.runs.tokens.input)} / {compact(m.runs.tokens.output)}</td>
+      </tr>;
+    })}
   </table>
 </StarlightPage>
