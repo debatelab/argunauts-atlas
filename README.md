@@ -41,3 +41,10 @@ npm run fake         # regenerate the four fake bundles in fixtures/
 
 Starlight defaults, a few CSS variables in `src/styles.css`, no client-side code
 of our own. Design decisions are recorded here once real CAAs are in the atlas.
+
+## License
+
+Code: [GNU Affero General Public License v3.0 or later](LICENSE), as in the
+[Argunauts template](https://github.com/debatelab/argunauts-template), from which
+`src/schema.ts` is copied. CAA content shown on the site remains under the
+license of its source repository.

@@ -1,6 +1,7 @@
 {
   "name": "argunauts-atlas",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "fake": "tsx scripts/fake-bundles.ts",
