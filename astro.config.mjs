@@ -10,6 +10,7 @@ export default defineConfig({
       title: "Argunauts gallery",
       description: "Comprehensive argumentation analyses made with the Argunauts template.",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/debatelab/argunauts-gallery" }],
+      pagination: false,
       customCss: ["./src/styles.css"],
       sidebar: [
         { label: "Gallery", link: "/" },

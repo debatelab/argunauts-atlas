@@ -8,6 +8,8 @@ export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.
 const b = bundle(Astro.params.id!);
 const m = b.manifest;
 const s = m.stats;
+const checks = Object.entries(m.checks.checks);
+const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
 ---
 <StarlightPage frontmatter={{ title: m.title, description: m.summary }} sidebar={caaSidebar(b)}>
   <p>
@@ -33,8 +35,9 @@ const s = m.stats;
   <p><a href={url(`/caa/${b.id}/map/`)}>Open the argument map</a></p>
 
   <h2>Checks</h2>
+  <p>{checks.length - failed.length} of {checks.length} checks pass.</p>
   <table>
-    {Object.entries(m.checks.checks).map(([c, o]) => <tr><td>{c}</td><td>{o === "passed" ? "passed" : <strong>FAILED</strong>}</td></tr>)}
+    {checks.map(([c, o]) => <tr><td>{c}</td><td>{o === "passed" ? "✅" : "❌"}</td></tr>)}
   </table>
 
   <h2>Made with</h2>

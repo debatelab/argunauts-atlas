@@ -7,13 +7,14 @@ export const getStaticPaths = () => loadBundles().flatMap((b) => Object.keys(b.a
 const b = bundle(Astro.params.id!);
 const a = b.annotations[Astro.params.doc!];
 const citation = b.manifest.corpus.find((c) => a.source.endsWith(c.file))?.citation;
+const label = (i: { id: string; labels?: string[] }) => i.labels?.join(", ") || i.id;
 const spans = a.items.filter((i) => i.kind !== "section").sort((x, y) => x.lines[0] - y.lines[0]);
 ---
 <StarlightPage frontmatter={{ title: `Corpus: ${Astro.params.doc}` }} sidebar={caaSidebar(b)}>
   <p>{citation} Only the annotated passages are shown; <a href={a.url}>full text in the repository</a>.</p>
   {spans.map((i) => <section>
-    <h3 id={i.id}>{i.kind === "claim" ? "Claim" : "Argument"}: {i.labels?.join(", ") || i.id}</h3>
+    <h3 id={i.id}>{i.kind === "claim" ? `[${label(i)}]` : `<${label(i)}>`}</h3>
     <blockquote class="span-text">{i.text}</blockquote>
-    <p><a href={`${a.url}#L${i.lines[0]}-L${i.lines[1]}`}>Lines {i.lines[0]}–{i.lines[1]}</a></p>
+    <p><a href={`${a.url}#L${i.lines[0]}-L${i.lines[1]}`}>{i.lines[0] === i.lines[1] ? `Line ${i.lines[0]}` : `Lines ${i.lines[0]}–${i.lines[1]}`}</a></p>
   </section>)}
 </StarlightPage>

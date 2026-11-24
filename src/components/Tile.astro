@@ -9,7 +9,7 @@ const m = b.manifest;
 const group = variants(b);
 ---
 <article class="tile" data-failing={b.failing ? "" : undefined}>
-  <a href={url(`/caa/${b.id}/`)}><img src={url(`/thumbs/${b.id}.svg`)} alt={`Argument map of ${m.title}`} loading="lazy" /></a>
+  <img src={url(`/thumbs/${b.id}.svg`)} alt="" loading="lazy" />
   <h3><a href={url(`/caa/${b.id}/`)}>{m.title}</a></h3>
   <div>
     {b.failing ? <Badge text="checks failing" variant="danger" /> : <Badge text="checks pass" variant="success" />}

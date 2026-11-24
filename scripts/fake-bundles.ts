@@ -180,7 +180,7 @@ async function bundle(s: Spec): Promise<void> {
     schema: SCHEMA, id: `${repo}@${tag}`, repo, release: tag,
     title: `Fake debate (${s.name})`,
     summary: `Generated test bundle: ${s.args} arguments, ${s.claims} claims, ${s.reconstructed} reconstructed. Not a real analysis.`,
-    topics: ["fake data", s.args >= 50 ? "large map" : "small map"],
+    topics: ["placeholder"],
     language: "en",
     authors: [{ name: "Fake Principal", role: "principal" }],
     corpus: [{ file: "debate.md", citation: "Placeholder text generated for testing.", words: corpusText.split(/\s+/).filter(Boolean).length, sha256: sha }],

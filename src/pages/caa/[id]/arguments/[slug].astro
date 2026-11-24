@@ -11,11 +11,12 @@ const slug = Astro.params.slug!;
 const file = `reconstructions/arguments/${slug}.argdown`;
 const { html } = await render(`${b.dir}/${file}`, b.verdicts, "source");
 const here = Object.entries(b.verdicts.arguments).filter(([, v]) => v.file === file);
+const many = here.length > 1;
 ---
 <StarlightPage frontmatter={{ title: here[0]?.[0] ?? slug, tableOfContents: false }} sidebar={caaSidebar(b)}>
   {here.length > 0 && <table>
-    <tr><th>Argument</th><th>Formalized</th><th>Valid</th><th>Premises relevant</th><th>Declared relations</th></tr>
-    {here.map(([title, v]) => <tr><td>{title}</td><td>{v.formalized ? "yes" : "no"}</td><td>{v.validity}</td><td>{v.relevance}</td><td>{v.relations}</td></tr>)}
+    <tr>{many && <th>Argument</th>}<th>Formalized</th><th>Valid</th><th>Premises relevant</th><th>Declared relations</th></tr>
+    {here.map(([title, v]) => <tr>{many && <td>{title}</td>}<td>{v.formalized ? "yes" : "no"}</td><td>{v.validity}</td><td>{v.relevance}</td><td>{v.relations}</td></tr>)}
   </table>}
   <p>Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized.</p>
   <Fragment set:html={html} />
