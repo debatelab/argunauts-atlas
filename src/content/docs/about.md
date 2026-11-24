@@ -1,15 +1,15 @@
 ---
 title: About
-description: What the gallery shows and how to add a CAA.
+description: What the atlas shows and how to add a CAA.
 ---
 
 A **comprehensive argumentation analysis (CAA)** annotates the arguments in a set of
 source texts, maps them, and reconstructs and formalizes the key ones. Each CAA in
-this gallery was made with the
+this atlas was made with the
 [Argunauts template](https://github.com/debatelab/argunauts-template) by a team of
 AI agents, and is published by its repository as a *showcase release*.
 
-For each CAA the gallery shows the argument map, the reconstructions with their
+For each CAA the atlas shows the argument map, the reconstructions with their
 logical checks, the annotated passages of the source texts, and how the analysis
 was made: settings, models and runs.
 
@@ -26,5 +26,5 @@ was made: settings, models and runs.
    `showcase-<n>`, run `just showcase-export`, and attach `showcase.tar.gz` to the
    release.
 2. Add `{ repo: <owner>/<repo>, release: showcase-<n> }` to
-   [`gallery.yaml`](https://github.com/debatelab/argunauts-gallery/blob/main/gallery.yaml)
+   [`gallery.yaml`](https://github.com/debatelab/argunauts-atlas/blob/main/gallery.yaml)
    in a pull request.

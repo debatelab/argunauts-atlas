@@ -34,7 +34,7 @@ jobs:
           node-version: 22
           build-cmd: npm run fetch && npm test && npm run build
 
-  # Off while the gallery is private: set the repository variable DEPLOY=true
+  # Off while the repository is private: set the repository variable DEPLOY=true
   # and re-enable Pages (Settings → Pages → GitHub Actions) to publish.
   deploy:
     if: github.event_name != 'pull_request' && vars.DEPLOY == 'true'

@@ -1,8 +1,8 @@
-# Argunauts gallery
+# Argunauts Atlas
 
 Static site listing comprehensive argumentation analyses (CAAs) made with the
 [Argunauts template](https://github.com/debatelab/argunauts-template), from their
-showcase releases (RFC 0015). Served at <https://debatelab.github.io/argunauts-gallery>.
+showcase releases (RFC 0015). Served at <https://debatelab.github.io/argunauts-atlas>.
 
 ## Add a CAA
 
@@ -40,4 +40,4 @@ npm run fake         # regenerate the four fake bundles in fixtures/
 ## Design
 
 Starlight defaults, a few CSS variables in `src/styles.css`, no client-side code
-of our own. Design decisions are recorded here once real CAAs are in the gallery.
+of our own. Design decisions are recorded here once real CAAs are in the atlas.

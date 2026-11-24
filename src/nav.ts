@@ -6,7 +6,7 @@ export const url = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, 
 export function caaSidebar(b: Bundle) {
   const at = `/caa/${b.id}`;
   return [
-    { label: "Gallery", link: "/" },
+    { label: "Atlas", link: "/" },
     {
       label: b.manifest.title,
       items: [

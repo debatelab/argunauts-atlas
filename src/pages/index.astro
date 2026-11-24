@@ -6,7 +6,7 @@ import { loadBundles } from "../bundles.ts";
 const bundles = loadBundles();
 const failing = bundles.filter((b) => b.failing).length;
 ---
-<StarlightPage frontmatter={{ title: "Argunauts gallery", template: "splash", hero: { tagline: "Comprehensive argumentation analyses: annotated sources, argument maps, reconstructions and formal checks, made by AI agents with the Argunauts template." } }}>
+<StarlightPage frontmatter={{ title: "Argunauts Atlas", template: "splash", hero: { tagline: "Comprehensive argumentation analyses: annotated sources, argument maps, reconstructions and formal checks, made by AI agents with the Argunauts template." } }}>
   {failing > 0 && <p><label><input type="checkbox" id="show-failing" /> Show CAAs with failing checks ({failing})</label></p>}
   <div class="tiles">{bundles.map((b) => <Tile b={b} />)}</div>
 </StarlightPage>

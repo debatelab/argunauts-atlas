@@ -4,16 +4,16 @@ import starlight from "@astrojs/starlight";
 
 export default defineConfig({
   site: "https://debatelab.github.io",
-  base: "/argunauts-gallery",
+  base: "/argunauts-atlas",
   integrations: [
     starlight({
-      title: "Argunauts gallery",
+      title: "Argunauts Atlas",
       description: "Comprehensive argumentation analyses made with the Argunauts template.",
-      social: [{ icon: "github", label: "GitHub", href: "https://github.com/debatelab/argunauts-gallery" }],
+      social: [{ icon: "github", label: "GitHub", href: "https://github.com/debatelab/argunauts-atlas" }],
       pagination: false,
       customCss: ["./src/styles.css"],
       sidebar: [
-        { label: "Gallery", link: "/" },
+        { label: "Atlas", link: "/" },
         { label: "About", link: "/about/" },
       ],
     }),
