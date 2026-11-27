@@ -1,4 +1,17 @@
 /* Minimal additions to Starlight's defaults. */
+
+/* Accent: Argdown's brand colour (#3e8eaf, as on argdown.org). */
+:root {
+  --sl-color-accent-low: #15394a;
+  --sl-color-accent: #3e8eaf;
+  --sl-color-accent-high: #3e8eaf; /* links/buttons in dark mode, as on argdown.org */
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #c5e1ec;
+  --sl-color-accent: #3e8eaf;
+  --sl-color-accent-high: #1f4f63;
+}
+
 :root {
   --gallery-pass: #3a9d5d;
   --gallery-fail: #d1495b;
