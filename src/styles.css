@@ -12,6 +12,12 @@
   --sl-color-accent-high: #1f4f63;
 }
 
+/* Links everywhere use the accent (Starlight only styles links inside page content).
+   Lowest Starlight layer, so nav, sidebar and button styles still win. */
+@layer starlight.base {
+  a { color: var(--sl-color-text-accent); }
+}
+
 :root {
   --gallery-pass: #3a9d5d;
   --gallery-fail: #d1495b;
