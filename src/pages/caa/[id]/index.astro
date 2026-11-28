@@ -1,14 +1,16 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Badge } from "@astrojs/starlight/components";
+import { Badge, Code } from "@astrojs/starlight/components";
 import { bundle, loadBundles, mainModel } from "../../../bundles.ts";
 import { caaSidebar, url } from "../../../nav.ts";
+import { BADGE, badgeMarkdown } from "../../../gallery.ts";
 
 export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
 const b = bundle(Astro.params.id!);
 const m = b.manifest;
 const s = m.stats;
 const checks = Object.entries(m.checks.checks);
+const badge = badgeMarkdown(new URL(url(`/caa/${b.id}/`), Astro.site).href);
 const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
 ---
 <StarlightPage frontmatter={{ title: m.title, description: m.summary }} sidebar={caaSidebar(b)}>
@@ -42,4 +44,8 @@ const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
 
   <h2>Made with</h2>
   <p>{mainModel(m)}, template {m.template.version}, {m.runs.runs} runs between {m.runs.first?.slice(0, 10)} and {m.runs.last?.slice(0, 10)}. <a href={url(`/caa/${b.id}/process/`)}>Process</a></p>
+
+  <h2>Badge</h2>
+  <p>To link here from the CAA's README: <img src={BADGE} alt="View in argunauts-atlas" style="vertical-align: middle" /></p>
+  <Code code={badge} lang="md" />
 </StarlightPage>

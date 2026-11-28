@@ -29,3 +29,9 @@ was made: settings, models and runs.
    [`gallery.yaml`](https://github.com/debatelab/argunauts-atlas/blob/main/gallery.yaml)
    in a pull request. Optionally add `tags: [...]`; they are shown after the
    topics from `showcase.yaml`.
+3. Once the CAA is in the atlas, add the badge to its README. The CAA's overview
+   page shows the snippet with its link:
+
+   ```md
+   [![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://debatelab.github.io/argunauts-atlas/caa/<owner>-<repo>-showcase-<n>/)
+   ```

@@ -25,3 +25,9 @@ export function mergeTags(topics: string[], tags: string[] = []): string[] {
     return true;
   });
 }
+
+/** The atlas badge (shields.io, in the accent colour). */
+export const BADGE = "https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf";
+
+/** Markdown for a CAA repository's README: the atlas badge, linking to the CAA's page. */
+export const badgeMarkdown = (page: string) => `[![View in argunauts-atlas](${BADGE})](${page})`;

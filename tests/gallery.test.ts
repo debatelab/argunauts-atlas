@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLORS, render } from "../src/argdown.ts";
 import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
-import { galleryTags, mergeTags } from "../src/gallery.ts";
+import { badgeMarkdown, galleryTags, mergeTags } from "../src/gallery.ts";
 
 const bundles = loadBundles();
 const get = (name: string) => bundles.find((b) => b.id === `fake-${name}-showcase-1`)!;
@@ -60,5 +60,12 @@ describe("maps", () => {
     const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
     expect(svg).toContain(`fill="${COLORS.pass}"`);
     expect(svg).toContain(`stroke="${COLORS.fail}"`);
+  });
+});
+
+describe("badge", () => {
+  it("links the badge image to the CAA page", () => {
+    expect(badgeMarkdown("https://x.org/caa/a-b-showcase-1/"))
+      .toBe("[![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://x.org/caa/a-b-showcase-1/)");
   });
 });

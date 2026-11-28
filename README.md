@@ -17,6 +17,13 @@ entries:
     tags: [<tag>, ...]   # optional; shown after the CAA's own topics
 ```
 
+Once merged, link the CAA's README to its page with the atlas badge (shields.io); each CAA's
+overview page shows the snippet:
+
+```md
+[![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://debatelab.github.io/argunauts-atlas/caa/<owner>-<repo>-showcase-<n>/)
+```
+
 ## Develop
 
 Node 22.23 or later (`.nvmrc`).
