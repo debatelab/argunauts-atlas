@@ -27,4 +27,5 @@ was made: settings, models and runs.
    release.
 2. Add `{ repo: <owner>/<repo>, release: showcase-<n> }` to
    [`gallery.yaml`](https://github.com/debatelab/argunauts-atlas/blob/main/gallery.yaml)
-   in a pull request.
+   in a pull request. Optionally add `tags: [...]`; they are shown after the
+   topics from `showcase.yaml`.

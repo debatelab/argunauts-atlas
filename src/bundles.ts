@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { galleryTags, mergeTags } from "./gallery.ts";
 import { Annotations, Manifest, SCHEMA, Verdicts } from "./schema.ts";
 
 export const CACHE = ".cache/bundles";
@@ -11,6 +12,7 @@ export interface Bundle {
   dir: string;
   fake: boolean;
   manifest: Manifest;
+  tags: string[]; // manifest topics, then the tags of its gallery.yaml entry
   verdicts: Verdicts;
   annotations: Record<string, Annotations>; // by doc name
   arguments: string[]; // argument slugs (file names in reconstructions/arguments/)
@@ -30,7 +32,7 @@ export function variantHash(m: Manifest): string {
 }
 
 /** Loads one bundle; null (with a warning) if it is unsupported, malformed or ineligible (RFC 0015 §6.4). */
-export function loadBundle(dir: string, id: string): Bundle | null {
+export function loadBundle(dir: string, id: string, extraTags: string[] = []): Bundle | null {
   try {
     const raw = read(dir, "manifest.json");
     if (raw.schema !== SCHEMA) throw new Error(`unsupported bundle schema ${raw.schema}`);
@@ -40,6 +42,7 @@ export function loadBundle(dir: string, id: string): Bundle | null {
     const docs = names(join(dir, "annotations"), ".json");
     return {
       id, dir, manifest,
+      tags: mergeTags(manifest.topics, extraTags),
       fake: existsSync(join(dir, "..", `${id}.fake`)),
       verdicts: Verdicts.parse(read(dir, "checks/verdicts.json")),
       annotations: Object.fromEntries(docs.map((d) => [d, Annotations.parse(read(dir, `annotations/${d}.json`))])),
@@ -61,7 +64,8 @@ let cache: Bundle[] | undefined;
 export function loadBundles(root = CACHE): Bundle[] {
   if (cache && root === CACHE) return cache;
   const ids = existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
-  const all = ids.map((id) => loadBundle(join(root, id), id)).filter((b): b is Bundle => b !== null)
+  const tags = galleryTags();
+  const all = ids.map((id) => loadBundle(join(root, id), id, tags[id])).filter((b): b is Bundle => b !== null)
     .sort((a, b) => a.manifest.title.localeCompare(b.manifest.title));
   if (root === CACHE) cache = all;
   return all;

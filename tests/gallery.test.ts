@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLORS, render } from "../src/argdown.ts";
 import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
+import { galleryTags, mergeTags } from "../src/gallery.ts";
 
 const bundles = loadBundles();
 const get = (name: string) => bundles.find((b) => b.id === `fake-${name}-showcase-1`)!;
@@ -31,6 +32,18 @@ describe("fake bundles", () => {
     const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
     writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...m, schema: 2 }));
     expect(loadBundle(dir, "x")).toBeNull();
+  });
+});
+
+describe("tags", () => {
+  it("gallery tags are appended to the topics, without duplicates", () => {
+    expect(mergeTags(["Ethics", "AI"], ["ai", " policy ", ""])).toEqual(["Ethics", "AI", "policy"]);
+    expect(loadBundle(join(CACHE, "fake-small-showcase-1"), "x", ["extra"])!.tags).toEqual(["placeholder", "extra"]);
+  });
+
+  it("gallery entries map to bundle ids", () => {
+    expect(galleryTags({ entries: [{ repo: "o/r", release: "showcase-1", tags: ["t"] }, { repo: "o/s", release: "showcase-2" }] }))
+      .toEqual({ "o-r-showcase-1": ["t"], "o-s-showcase-2": [] });
   });
 });
 

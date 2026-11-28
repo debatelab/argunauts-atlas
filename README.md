@@ -14,6 +14,7 @@ entry to [`gallery.yaml`](gallery.yaml) in a pull request:
 entries:
   - repo: <owner>/<repo>
     release: showcase-<n>
+    tags: [<tag>, ...]   # optional; shown after the CAA's own topics
 ```
 
 ## Develop

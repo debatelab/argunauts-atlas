@@ -4,16 +4,14 @@
  * in gallery.yaml). A failing entry is logged and skipped.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import yaml from "js-yaml";
 import * as tar from "tar";
 import { CACHE } from "../src/bundles.ts";
+import { entryId, readGallery } from "../src/gallery.ts";
 
-interface Gallery { fixtures?: boolean; entries?: { repo: string; release: string }[] }
-
-const gallery = (yaml.load(readFileSync("gallery.yaml", "utf8")) ?? {}) as Gallery;
+const gallery = readGallery();
 const fixtures = process.argv.includes("--fixtures") || gallery.fixtures === true;
 mkdirSync(CACHE, { recursive: true });
 
@@ -38,8 +36,9 @@ if (fixtures) {
   }
 }
 
-for (const { repo, release } of fixtures ? [] : gallery.entries ?? []) {
-  const id = `${repo.replace("/", "-")}-${release}`;
+for (const entry of fixtures ? [] : gallery.entries ?? []) {
+  const { repo, release } = entry;
+  const id = entryId(entry);
   if (existsSync(join(CACHE, id, "manifest.json"))) continue; // releases are immutable
   try {
     if (gh("api", `repos/${repo}`, "--jq", ".visibility") !== "public") throw new Error("repository is not public");

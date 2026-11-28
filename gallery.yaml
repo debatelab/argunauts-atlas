@@ -4,3 +4,4 @@ fixtures: true
 entries: []
 #  - repo: debatelab/caa-censorship
 #    release: showcase-1
+#    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
