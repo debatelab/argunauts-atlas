@@ -13,12 +13,12 @@ For each CAA the atlas shows the argument map, the reconstructions with their
 logical checks, the annotated passages of the source texts, and how the analysis
 was made: settings, models and runs.
 
-## Map colours
+## Failed checks on maps
 
-- **Green**: argument reconstructed and formalized; its checks pass.
-- **Red**: a check fails (argument), or the edge is not grounded in the
-  reconstructions.
-- **Grey**: argument not reconstructed.
+Maps keep the colours of their Argdown files and mark failed checks on top:
+
+- **Dotted purple-pink border**: one of the argument's checks fails.
+- **Dotted edge**: the edge's grounding check fails.
 
 ## Add a CAA
 

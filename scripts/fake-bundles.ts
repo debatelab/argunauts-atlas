@@ -17,7 +17,8 @@ interface Spec {
   reconstructed: number;
   formalized: number;
   ungrounded: number; // edges that fail grounding
-  failing?: string; // a check that fails
+  invalid?: number; // formalized arguments that fail validity
+  failing?: string; // a check that fails, besides those failed by `ungrounded` and `invalid`
   sections: number;
   model: string;
   runs: number;
@@ -26,8 +27,8 @@ interface Spec {
 
 const SPECS: Spec[] = [
   { name: "small", args: 10, claims: 4, reconstructed: 4, formalized: 4, ungrounded: 0, sections: 1, model: "kit/model-a", runs: 1, seed: 1 },
-  { name: "medium", args: 30, claims: 10, reconstructed: 10, formalized: 5, ungrounded: 2, sections: 1, model: "kit/model-a", runs: 3, seed: 2 },
-  { name: "medium-variant", args: 30, claims: 10, reconstructed: 10, formalized: 3, ungrounded: 0, failing: "annotation validate", sections: 1, model: "kit/model-b", runs: 2, seed: 3 },
+  { name: "medium", args: 30, claims: 10, reconstructed: 10, formalized: 5, ungrounded: 0, sections: 1, model: "kit/model-a", runs: 3, seed: 2 },
+  { name: "medium-variant", args: 30, claims: 10, reconstructed: 10, formalized: 3, ungrounded: 2, invalid: 1, failing: "annotation validate", sections: 1, model: "kit/model-b", runs: 2, seed: 3 },
   { name: "large", args: 100, claims: 30, reconstructed: 30, formalized: 15, ungrounded: 0, sections: 3, model: "kit/model-a", runs: 5, seed: 4 },
 ];
 
@@ -129,7 +130,8 @@ async function bundle(s: Spec): Promise<void> {
   for (let i = 0; i < s.reconstructed; i++) {
     const f = i < s.formalized;
     const v = f ? "pass" : "skipped";
-    verdicts.arguments[arg(i)] = { file: `reconstructions/arguments/${files[i]}`, formalized: f, validity: v, relevance: v, relations: v };
+    const validity = i < (s.invalid ?? 0) ? "fail" : v;
+    verdicts.arguments[arg(i)] = { file: `reconstructions/arguments/${files[i]}`, formalized: f, validity, relevance: v, relations: v };
   }
   let failed = 0;
   for (let i = 0; i < s.args; i++) {
@@ -140,12 +142,15 @@ async function bundle(s: Spec): Promise<void> {
   write(join(dir, "checks/verdicts.json"), json(Verdicts.parse(verdicts)));
 
   // Check reports (the template's Report shape, minimal).
-  const outcome = Object.fromEntries(CHECKS.map((c) => [c, c === s.failing ? "FAILED" : "passed"]));
+  // Failing verdicts fail the check that produced them (RFC 0015 §4.5).
+  const failing = new Set([s.failing, s.invalid ? "formalization validate" : undefined, s.ungrounded ? "alignment validate" : undefined]);
+  const outcome = Object.fromEntries(CHECKS.map((c) => [c, failing.has(c) ? "FAILED" : "passed"]));
+  const allPass = !Object.values(outcome).includes("FAILED");
   const report = (check: string, stats: object, passed = true) => ({ tool: "caa", artifact: "all", check, passed, results: [],
     summary: { errors: passed ? 0 : 1, warnings: 0, infos: 0 }, stats });
   const supports = attacks.filter((a) => !a).length;
   const mapStats = { arguments: s.args, claims: s.claims, reconstructed: s.reconstructed, supports, attacks: s.args - supports };
-  write(join(dir, "checks/validate.json"), json(report("validate", { checks: outcome }, !s.failing)));
+  write(join(dir, "checks/validate.json"), json(report("validate", { checks: outcome }, allPass)));
   write(join(dir, "checks/stats.json"), json(report("stats", { map: mapStats, annotation: { spans: { arguments: s.args, claims: s.claims }, coverage: 0.8 } })));
   write(join(dir, "checks/evaluate.json"), json(report("evaluate", { judgment: { open: 12 } })));
 
@@ -186,7 +191,7 @@ async function bundle(s: Spec): Promise<void> {
     corpus: [{ file: "debate.md", citation: "Placeholder text generated for testing.", words: corpusText.split(/\s+/).filter(Boolean).length, sha256: sha }],
     template: { version: "0.3.0", commit: "0".repeat(40) },
     spec: { profile: "systematic", formalize: "selected", approve_breaking_changes: false, screening: true },
-    checks: { all_validate: !s.failing, checks: outcome },
+    checks: { all_validate: allPass, checks: outcome },
     stats: { ...mapStats, formalized: s.formalized, spans: s.args + s.claims, coverage: 0.8 },
     runs: { runs: s.runs, sessions, first: runStats.first, last: runStats.last, wall_minutes: minutes, human_turns: 0, tokens,
       models_by_role: Object.fromEntries(ROLES.map((x) => [x, [s.model]])) },

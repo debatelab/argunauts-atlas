@@ -10,8 +10,8 @@ const b = bundle(Astro.params.id!);
 const { html } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
 ---
 <StarlightPage frontmatter={{ title: `Map: ${b.manifest.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
-  <p class="legend"><span class="pass">reconstructed, formalized, checks pass</span> · <span class="fail">check fails or edge not grounded</span> · <span class="open">not reconstructed</span></p>
   <Fragment set:html={html} />
+  <p class="legend"><span class="fail">Dotted purple-pink border</span>: one of the argument's checks fails · dotted edge: the edge's grounding check fails</p>
   {b.arguments.length > 0 && <>
     <h2>Reconstructed arguments</h2>
     <ul>{Object.entries(b.verdicts.arguments).map(([title, v]) => <li><a href={url(`/caa/${b.id}/arguments/${v.file.split("/").pop()!.replace(/\.argdown$/, "")}/`)}>{title}</a></li>)}</ul>

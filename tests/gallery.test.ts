@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COLORS, render } from "../src/argdown.ts";
+import { render } from "../src/argdown.ts";
 import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
 import { badgeMarkdown, galleryTags, mergeTags } from "../src/gallery.ts";
 
@@ -55,11 +55,32 @@ describe("maps", () => {
     for (let i = 1; i <= b.manifest.stats.arguments; i++) expect(svg).toContain(`Argument ${i}<`);
   });
 
-  it("ungrounded edges and formalized arguments are coloured from the verdicts", async () => {
+  it("the failing fixture marks its invalid argument and ungrounded edges, in the SVG and the web component", async () => {
+    const b = get("medium-variant");
+    const { svg, html } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
+    for (const out of [svg, html]) {
+      expect(out.match(/class="node status-fail"/g)).toHaveLength(1);
+      expect(out.match(/class="edge status-ungrounded"/g)).toHaveLength(2);
+    }
+    expect(svg.match(/id="status-fail-gradient"/g)).toHaveLength(1);
+  });
+
+  it("a passing fixture marks nothing", async () => {
     const b = get("medium");
     const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
-    expect(svg).toContain(`fill="${COLORS.pass}"`);
-    expect(svg).toContain(`stroke="${COLORS.fail}"`);
+    expect(svg).not.toContain("status-");
+  });
+
+  it("failing verdicts fail the checks that produce them", () => {
+    const { checks } = get("medium-variant").manifest.checks;
+    expect(Object.keys(checks).filter((c) => checks[c] === "FAILED").sort())
+      .toEqual(["alignment validate", "annotation validate", "formalization validate"]);
+  });
+
+  it("keeps the Argdown file's own colours", async () => {
+    const b = get("medium");
+    const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
+    expect(svg).not.toContain("#9aa5b1"); // the old overlay's grey
   });
 });
 
