@@ -1,14 +1,22 @@
-// Run `npm run fake && npm run fetch -- --fixtures` first (CI does).
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+// Tests run on the fake bundles in fixtures/, unpacked to a temporary directory.
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import * as tar from "tar";
 import { describe, expect, it } from "vitest";
 import { render } from "../src/argdown.ts";
-import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
+import { loadBundle, loadBundles, undecidedRelations } from "../src/bundles.ts";
 import { badgeMarkdown, galleryTags, mergeTags } from "../src/gallery.ts";
 import { fileTreeHtml, workTree } from "../src/worktree.ts";
 
-const bundles = loadBundles();
+const CACHE = mkdtempSync(join(tmpdir(), "gallery-fixtures-"));
+for (const f of readdirSync("fixtures").filter((f) => f.endsWith(".tar.gz"))) {
+  const id = `fake-${f.replace(/\.tar\.gz$/, "")}-showcase-1`;
+  mkdirSync(join(CACHE, id));
+  await tar.extract({ file: join("fixtures", f), cwd: join(CACHE, id) });
+  writeFileSync(join(CACHE, `${id}.fake`), "");
+}
+const bundles = loadBundles(CACHE);
 const get = (name: string) => bundles.find((b) => b.id === `fake-${name}-showcase-1`)!;
 
 describe("fake bundles", () => {
@@ -82,6 +90,27 @@ describe("maps", () => {
     const b = get("medium");
     const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
     expect(svg).not.toContain("#9aa5b1"); // the old overlay's grey
+  });
+});
+
+describe("undecided relations (stopgap)", () => {
+  const arg = { file: "f", formalized: true, validity: "pass", relevance: "pass", relations: "fail" } as const;
+  const v = { arguments: { A: arg, B: arg, C: { ...arg, relations: "pass" as const } }, edges: [], global: { relations: "pass" as const } };
+  const r = (id: string, title: string, severity = "warning") => ({ id, severity, message: `<${title}>: (5) -> [X]: …` });
+
+  it("a fail that only comes from relation-unknown warnings is undecided", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gallery-"));
+    mkdirSync(join(dir, "checks"));
+    writeFileSync(join(dir, "checks/validate.json"), JSON.stringify({ results: [
+      r("formalization.relation-unknown", "A"), r("formalization.relation-unchecked", "A", "info"),
+      r("formalization.relation-unknown", "B"), r("formalization.relation-fail", "B", "error"),
+    ] }));
+    const out = undecidedRelations(dir, v);
+    expect([out.arguments.A.relations, out.arguments.B.relations, out.arguments.C.relations]).toEqual(["undecided", "fail", "pass"]);
+  });
+
+  it("without validate.json nothing changes", () => {
+    expect(undecidedRelations(mkdtempSync(join(tmpdir(), "gallery-")), v)).toBe(v);
   });
 });
 

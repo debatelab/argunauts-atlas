@@ -31,6 +31,7 @@ Node 22.23 or later (`.nvmrc`).
 ```sh
 npm ci
 npm run fetch        # gallery.yaml → .cache/bundles/ (fixtures/ while `fixtures: true`)
+npm run fetch -- --allow-private   # local preview of CAAs whose repositories are still private
 npm test
 npm run dev          # or: npm run build && npm run preview
 npm run fake         # regenerate the four fake bundles in fixtures/
