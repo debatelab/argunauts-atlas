@@ -1,7 +1,9 @@
 /**
  * Fills .cache/bundles/<owner>-<repo>-<release>/ from the release assets named
  * in gallery.yaml, or from fixtures/*.tar.gz (`--fixtures`, or `fixtures: true`
- * in gallery.yaml). A failing entry is logged and skipped.
+ * in gallery.yaml). A failing entry is logged and skipped; bundles no longer
+ * listed are removed. Private repositories are skipped unless `--allow-private`
+ * (local previews only: the atlas shows public CAAs).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -13,7 +15,15 @@ import { entryId, readGallery } from "../src/gallery.ts";
 
 const gallery = readGallery();
 const fixtures = process.argv.includes("--fixtures") || gallery.fixtures === true;
+const allowPrivate = process.argv.includes("--allow-private");
 mkdirSync(CACHE, { recursive: true });
+
+const fixtureIds = readdirSync("fixtures").filter((f) => f.endsWith(".tar.gz"))
+  .map((f) => [join("fixtures", f), `fake-${f.replace(/\.tar\.gz$/, "")}-showcase-1`] as const);
+const wanted = new Set(fixtures ? fixtureIds.map(([, id]) => id) : (gallery.entries ?? []).map(entryId));
+for (const f of readdirSync(CACHE)) {
+  if (!wanted.has(f.replace(/\.fake$/, ""))) rmSync(join(CACHE, f), { recursive: true, force: true });
+}
 
 const gh = (...args: string[]) => {
   const r = spawnSync("gh", args, { encoding: "utf8" });
@@ -30,18 +40,14 @@ async function unpack(file: string, id: string, fake = false) {
   console.log(`fetch: ${id}`);
 }
 
-if (fixtures) {
-  for (const f of readdirSync("fixtures").filter((f) => f.endsWith(".tar.gz"))) {
-    await unpack(join("fixtures", f), `fake-${f.replace(/\.tar\.gz$/, "")}-showcase-1`, true);
-  }
-}
+if (fixtures) for (const [file, id] of fixtureIds) await unpack(file, id, true);
 
 for (const entry of fixtures ? [] : gallery.entries ?? []) {
   const { repo, release } = entry;
   const id = entryId(entry);
   if (existsSync(join(CACHE, id, "manifest.json"))) continue; // releases are immutable
   try {
-    if (gh("api", `repos/${repo}`, "--jq", ".visibility") !== "public") throw new Error("repository is not public");
+    if (!allowPrivate && gh("api", `repos/${repo}`, "--jq", ".visibility") !== "public") throw new Error("repository is not public");
     const tmp = mkdtempSync(join(tmpdir(), "gallery-"));
     gh("release", "download", release, "-R", repo, "-p", "showcase.tar.gz", "-D", tmp);
     await unpack(join(tmp, "showcase.tar.gz"), id);

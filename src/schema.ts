@@ -1,4 +1,5 @@
-// Copy of argumentation-analysis-template harness/toolkit/src/showcase/schema.ts (bundle schema 1).
+// Copy of argumentation-analysis-template harness/toolkit/src/showcase/schema.ts (bundle schema 1),
+// with the optional `license` the CAA repositories' harness adds (not yet in the template).
 /**
  * Showcase bundle schema (RFC 0015 §3, §4): `showcase.yaml` at the repository
  * root, and the bundle's `manifest.json`, `checks/verdicts.json` and
@@ -18,6 +19,7 @@ export const ShowcaseYaml = z.strictObject({
   topics: z.array(text),
   language: text,
   authors: z.array(z.strictObject({ name: text, role: text })),
+  license: text.optional(), // SPDX identifier; covers the analysis, not the quoted corpus spans
   corpus: z.record(z.string(), z.strictObject({ citation: text, url: z.url().optional() })),
 });
 
@@ -78,6 +80,7 @@ export const Manifest = z.strictObject({
   topics: z.array(z.string()),
   language: z.string(),
   authors: z.array(z.strictObject({ name: z.string(), role: z.string() })),
+  license: z.string().optional(),
   corpus: z.array(z.strictObject({
     file: z.string(),
     citation: z.string(),

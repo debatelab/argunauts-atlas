@@ -1,7 +1,17 @@
 # Showcase releases in the gallery (RFC 0015 §6.2). Add a CAA: one entry, in a pull request.
-# Until real releases exist, the site is built from the fake bundles in fixtures/.
-fixtures: true
-entries: []
-#  - repo: debatelab/caa-censorship
-#    release: showcase-1
+# `fixtures: true` builds the site from the fake bundles in fixtures/ instead.
+fixtures: false
+entries:
+  - repo: ggbetz/caa-procon-vaccines-required
+    release: showcase-1
+  - repo: ggbetz/caa-geoengineering-lesser-evil
+    release: showcase-2
+  - repo: ggbetz/caa-james-will-to-believe
+    release: showcase-1
+  - repo: ggbetz/caa-douglass-slave-fourth-july
+    release: showcase-1
+  - repo: ggbetz/caa-moral-maze-welfare-state
+    release: showcase-1
+#  - repo: <owner>/<repo>
+#    release: showcase-<n>
 #    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
