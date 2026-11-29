@@ -39,8 +39,25 @@ describe("fake bundles", () => {
     const dir = join(mkdtempSync(join(tmpdir(), "gallery-")), "x");
     cpSync(join(CACHE, "fake-small-showcase-1"), dir, { recursive: true });
     const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
-    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...m, schema: 2 }));
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...m, schema: 3 }));
     expect(loadBundle(dir, "x")).toBeNull();
+  });
+
+  it("a schema 2 bundle loads with relations unknown, and without the stopgap", () => {
+    const dir = join(mkdtempSync(join(tmpdir(), "gallery-")), "x");
+    cpSync(join(CACHE, "fake-small-showcase-1"), dir, { recursive: true });
+    const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...m, schema: 2 }));
+    const v = JSON.parse(readFileSync(join(dir, "checks/verdicts.json"), "utf8"));
+    const arg = { file: "f", formalized: true, validity: "pass", relevance: "pass" };
+    v.arguments = { U: { ...arg, relations: "unknown" }, F: { ...arg, relations: "fail" } };
+    writeFileSync(join(dir, "checks/verdicts.json"), JSON.stringify(v));
+    writeFileSync(join(dir, "checks/validate.json"), JSON.stringify({ results: [
+      { id: "formalization.relation-unknown", severity: "warning", message: "<F>: (1) -> [X]: …" },
+    ] }));
+    const b = loadBundle(dir, "x")!;
+    expect(b.manifest.schema).toBe(2);
+    expect([b.verdicts.arguments.U.relations, b.verdicts.arguments.F.relations]).toEqual(["unknown", "fail"]);
   });
 });
 
@@ -93,12 +110,12 @@ describe("maps", () => {
   });
 });
 
-describe("undecided relations (stopgap)", () => {
+describe("unknown relations (schema 1 stopgap)", () => {
   const arg = { file: "f", formalized: true, validity: "pass", relevance: "pass", relations: "fail" } as const;
   const v = { arguments: { A: arg, B: arg, C: { ...arg, relations: "pass" as const } }, edges: [], global: { relations: "pass" as const } };
   const r = (id: string, title: string, severity = "warning") => ({ id, severity, message: `<${title}>: (5) -> [X]: …` });
 
-  it("a fail that only comes from relation-unknown warnings is undecided", () => {
+  it("a fail that only comes from relation-unknown warnings is unknown", () => {
     const dir = mkdtempSync(join(tmpdir(), "gallery-"));
     mkdirSync(join(dir, "checks"));
     writeFileSync(join(dir, "checks/validate.json"), JSON.stringify({ results: [
@@ -106,7 +123,7 @@ describe("undecided relations (stopgap)", () => {
       r("formalization.relation-unknown", "B"), r("formalization.relation-fail", "B", "error"),
     ] }));
     const out = undecidedRelations(dir, v);
-    expect([out.arguments.A.relations, out.arguments.B.relations, out.arguments.C.relations]).toEqual(["undecided", "fail", "pass"]);
+    expect([out.arguments.A.relations, out.arguments.B.relations, out.arguments.C.relations]).toEqual(["unknown", "fail", "pass"]);
   });
 
   it("without validate.json nothing changes", () => {

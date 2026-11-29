@@ -3,18 +3,9 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { galleryTags, mergeTags } from "./gallery.ts";
-import { Annotations, Manifest, SCHEMA, Verdicts } from "./schema.ts";
+import { Annotations, Manifest, SUPPORTED_SCHEMAS, Verdicts } from "./schema.ts";
 
 export const CACHE = ".cache/bundles";
-
-/**
- * Verdicts as the gallery shows them: a relations check Z3 could not decide is
- * "undecided", not "fail" (see undecidedRelations).
- */
-type ArgumentVerdict = Verdicts["arguments"][string];
-export type GalleryVerdicts = Omit<Verdicts, "arguments"> & {
-  arguments: Record<string, Omit<ArgumentVerdict, "relations"> & { relations: ArgumentVerdict["relations"] | "undecided" }>;
-};
 
 export interface Bundle {
   id: string; // <owner>-<repo>-<release>
@@ -22,7 +13,7 @@ export interface Bundle {
   fake: boolean;
   manifest: Manifest;
   tags: string[]; // manifest topics, then the tags of its gallery.yaml entry
-  verdicts: GalleryVerdicts;
+  verdicts: Verdicts;
   annotations: Record<string, Annotations>; // by doc name
   arguments: string[]; // argument slugs (file names in reconstructions/arguments/)
   rfcs: string[]; // first headings of process/rfcs/*.md
@@ -35,13 +26,14 @@ const names = (dir: string, ext: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).sort().map((f) => f.slice(0, -ext.length)) : [];
 
 /**
- * Stopgap for a template export bug: verdicts.json records a declared relation
+ * Stopgap for schema 1 bundles only: their export records a declared relation
  * that Z3 could not decide (warning `formalization.relation-unknown` in
  * checks/validate.json, e.g. a constant declared only in the other argument's
- * file) as "fail". Such a relations verdict becomes "undecided" when every
- * relation warning or error for the argument is relation-unknown.
+ * file) as "fail". Such a relations verdict becomes "unknown", as a schema 2
+ * export records it (RFC 0019 D3), when every relation warning or error for
+ * the argument is relation-unknown.
  */
-export function undecidedRelations(dir: string, v: Verdicts): GalleryVerdicts {
+export function undecidedRelations(dir: string, v: Verdicts): Verdicts {
   const file = join(dir, "checks/validate.json");
   if (!existsSync(file)) return v;
   const results: { id: string; severity: string; message?: string }[] = JSON.parse(readFileSync(file, "utf8")).results ?? [];
@@ -52,9 +44,15 @@ export function undecidedRelations(dir: string, v: Verdicts): GalleryVerdicts {
     arguments: Object.fromEntries(Object.entries(v.arguments).map(([title, a]) => {
       const issues = a.relations === "fail" ? relationIssues(title) : [];
       const undecided = issues.length > 0 && issues.every((r) => r.id === "formalization.relation-unknown");
-      return [title, undecided ? { ...a, relations: "undecided" as const } : a];
+      return [title, undecided ? { ...a, relations: "unknown" as const } : a];
     })),
   };
+}
+
+/** checks/verdicts.json; the relations stopgap applies to schema 1 bundles only. */
+function verdictsOf(dir: string, manifest: Manifest): Verdicts {
+  const v = Verdicts.parse(read(dir, "checks/verdicts.json"));
+  return manifest.schema === 1 ? undecidedRelations(dir, v) : v;
 }
 
 /** Corpora with the same content hashes form a variant group (RFC 0015 Terms). */
@@ -67,7 +65,7 @@ export function variantHash(m: Manifest): string {
 export function loadBundle(dir: string, id: string, extraTags: string[] = []): Bundle | null {
   try {
     const raw = read(dir, "manifest.json");
-    if (raw.schema !== SCHEMA) throw new Error(`unsupported bundle schema ${raw.schema}`);
+    if (!SUPPORTED_SCHEMAS.includes(raw.schema)) throw new Error(`unsupported bundle schema ${raw.schema}`);
     const manifest = Manifest.parse(raw);
     if (manifest.corpus.some((c) => !c.citation.trim())) throw new Error("corpus file without citation");
     if (manifest.runs.runs === 0) throw new Error("no run stats");
@@ -76,7 +74,7 @@ export function loadBundle(dir: string, id: string, extraTags: string[] = []): B
       id, dir, manifest,
       tags: mergeTags(manifest.topics, extraTags),
       fake: existsSync(join(dir, "..", `${id}.fake`)),
-      verdicts: undecidedRelations(dir, Verdicts.parse(read(dir, "checks/verdicts.json"))),
+      verdicts: verdictsOf(dir, manifest),
       annotations: Object.fromEntries(docs.map((d) => [d, Annotations.parse(read(dir, `annotations/${d}.json`))])),
       arguments: names(join(dir, "reconstructions/arguments"), ".argdown"),
       rfcs: names(join(dir, "process/rfcs"), ".md").map((f) =>

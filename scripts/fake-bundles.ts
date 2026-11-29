@@ -1,5 +1,5 @@
 /**
- * Writes four fake showcase bundles (schema 1) to fixtures/<name>.tar.gz.
+ * Writes four fake showcase bundles (schema 1, so they exercise the backwards-compatible path) to fixtures/<name>.tar.gz.
  * Seeded: every run writes the same bundles. Real bundles come from
  * `just showcase-export` in a CAA repository (RFC 0015).
  */
@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import * as tar from "tar";
-import { Manifest, SCHEMA, Verdicts, type Annotations } from "../src/schema.ts";
+import { Manifest, Verdicts, type Annotations } from "../src/schema.ts";
 
 interface Spec {
   name: string;
@@ -182,7 +182,7 @@ async function bundle(s: Spec): Promise<void> {
   // Manifest.
   const sha = createHash("sha256").update(corpusText).digest("hex");
   const manifest = Manifest.parse({
-    schema: SCHEMA, id: `${repo}@${tag}`, repo, release: tag,
+    schema: 1, id: `${repo}@${tag}`, repo, release: tag,
     title: `Fake debate (${s.name})`,
     summary: `Generated test bundle: ${s.args} arguments, ${s.claims} claims, ${s.reconstructed} reconstructed. Not a real analysis.`,
     topics: ["placeholder"],

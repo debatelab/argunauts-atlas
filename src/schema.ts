@@ -1,5 +1,5 @@
-// Copy of argumentation-analysis-template harness/toolkit/src/showcase/schema.ts (bundle schema 1),
-// with the optional `license` the CAA repositories' harness adds (not yet in the template).
+// Copy of argumentation-analysis-template harness/toolkit/src/showcase/schema.ts (bundle schema 2,
+// RFC 0019), still accepting schema 1 bundles (which never contain relations "unknown"), and with the optional `license` the CAA repositories' harness adds (not yet in the template).
 /**
  * Showcase bundle schema (RFC 0015 §3, §4): `showcase.yaml` at the repository
  * root, and the bundle's `manifest.json`, `checks/verdicts.json` and
@@ -8,7 +8,8 @@
  */
 import { z } from "zod";
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
+export const SUPPORTED_SCHEMAS: readonly number[] = [1, 2];
 
 const text = z.string().min(1);
 
@@ -33,7 +34,7 @@ export const Verdicts = z.strictObject({
     formalized: z.boolean(),
     validity: verdict,
     relevance: verdict,
-    relations: verdict,
+    relations: z.enum(["pass", "fail", "unknown", "skipped"]), // "unknown": Z3 could not decide (schema 2)
   })),
   edges: z.array(z.strictObject({
     from: z.string(),
@@ -71,7 +72,7 @@ const count = z.number().int().nonnegative();
 
 /** `manifest.json` (RFC 0015 §4.4). */
 export const Manifest = z.strictObject({
-  schema: z.literal(SCHEMA),
+  schema: z.union([z.literal(1), z.literal(2)]),
   id: z.string().regex(/^[^/@]+\/[^/@]+@showcase-\d+$/),
   repo: z.string(),
   release: z.string(),
