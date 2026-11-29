@@ -79,6 +79,19 @@ export function mainModel(m: Manifest): string {
   return m.runs.models_by_role["project-manager"]?.[0] ?? Object.values(m.runs.models_by_role)[0]?.[0] ?? "unknown";
 }
 
+/**
+ * Token totals over all runs. The run logs pass opencode's counts through: `output`
+ * excludes `reasoning`, and `input` excludes `cache_read` / `cache_write`.
+ */
+export function tokenTotals(m: Manifest) {
+  const t = (k: string) => m.runs.tokens[k] ?? 0;
+  return {
+    output: t("output"), reasoning: t("reasoning"), generated: t("output") + t("reasoning"),
+    input: t("input"), cache_read: t("cache_read"), cache_write: t("cache_write"),
+    prompt: t("input") + t("cache_read") + t("cache_write"),
+  };
+}
+
 /** Title of the argument in reconstructions/arguments/<slug>.argdown (its first, if several), else the slug. */
 export function argumentTitle(b: Bundle, slug: string): string {
   const file = `reconstructions/arguments/${slug}.argdown`;

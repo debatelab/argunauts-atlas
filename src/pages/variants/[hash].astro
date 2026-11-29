@@ -1,6 +1,6 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { loadBundles, mainModel } from "../../bundles.ts";
+import { loadBundles, mainModel, tokenTotals } from "../../bundles.ts";
 import { url } from "../../nav.ts";
 
 // One page per group with more than one CAA.
@@ -17,7 +17,7 @@ const compact = new Intl.NumberFormat("en", { notation: "compact", maximumSignif
 <StarlightPage frontmatter={{ title: `Variants: ${group[0].manifest.title}`, template: "splash", description: "CAAs of the same source texts", tableOfContents: false }}>
   <p>These CAAs analyse the same source texts.</p>
   <table class="variants">
-    <tr><th>CAA</th><th>Model</th><th>Template</th><th>Checks</th><th>Args / claims</th><th>Reconstr. / formal.</th><th>Tokens in / out</th></tr>
+    <tr><th>CAA</th><th>Model</th><th>Template</th><th>Checks</th><th>Args / claims</th><th>Reconstr. / formal.</th><th>Tokens generated / prompt</th></tr>
     {group.map((b) => {
       const m = b.manifest;
       return <tr>
@@ -27,7 +27,7 @@ const compact = new Intl.NumberFormat("en", { notation: "compact", maximumSignif
         <td>{b.failing ? "❌" : "✅"}</td>
         <td>{m.stats.arguments} / {m.stats.claims}</td>
         <td>{m.stats.reconstructed} / {m.stats.formalized}</td>
-        <td>{compact(m.runs.tokens.input)} / {compact(m.runs.tokens.output)}</td>
+        <td>{compact(tokenTotals(m).generated)} / {compact(tokenTotals(m).prompt)}</td>
       </tr>;
     })}
   </table>

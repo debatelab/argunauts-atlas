@@ -1,12 +1,13 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { bundle, loadBundles } from "../../../bundles.ts";
+import { bundle, loadBundles, tokenTotals } from "../../../bundles.ts";
 import { caaSidebar } from "../../../nav.ts";
 
 export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
 const b = bundle(Astro.params.id!);
 const { spec, runs, template, built } = b.manifest;
 const n = (x: number) => x.toLocaleString("en");
+const t = tokenTotals(b.manifest);
 ---
 <StarlightPage frontmatter={{ title: `Process: ${b.manifest.title}` }} sidebar={caaSidebar(b)}>
   <h2>Settings</h2>
@@ -25,7 +26,8 @@ const n = (x: number) => x.toLocaleString("en");
     <tr><td>Period</td><td>{runs.first?.slice(0, 10)} – {runs.last?.slice(0, 10)}</td></tr>
     <tr><td>Wall time</td><td>{runs.wall_minutes} min</td></tr>
     <tr><td>Human turns</td><td>{runs.human_turns}</td></tr>
-    <tr><td>Tokens in / out</td><td>{n(runs.tokens.input)} / {n(runs.tokens.output)}</td></tr>
+    <tr><td>Generated tokens</td><td>{n(t.generated)} ({n(t.output)} output + {n(t.reasoning)} reasoning)</td></tr>
+    <tr><td>Prompt tokens</td><td>{n(t.prompt)} ({n(t.input)} uncached + {n(t.cache_read)} cache read{t.cache_write > 0 && <> + {n(t.cache_write)} cache write</>})</td></tr>
   </table>
 
   <h2>Models by role</h2>
