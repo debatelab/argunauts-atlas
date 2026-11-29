@@ -29,9 +29,12 @@ Maps keep the colours of their Argdown files and mark failed checks on top:
    [`gallery.yaml`](https://github.com/debatelab/argunauts-atlas/blob/main/gallery.yaml)
    in a pull request. Optionally add `tags: [...]`; they are shown after the
    topics from `showcase.yaml`.
-3. Once the CAA is in the atlas, add the badge to its README. The CAA's overview
-   page shows the snippet with its link:
+3. Once the CAA is in the atlas, link its README back to its atlas page.
 
-   ```md
-   [![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://debatelab.github.io/argunauts-atlas/caa/<owner>-<repo>-showcase-<n>/)
-   ```
+:::tip[Badge for the CAA's README]
+The CAA's overview page shows this snippet with its own link filled in:
+
+```md
+[![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://debatelab.github.io/argunauts-atlas/caa/<owner>-<repo>-showcase-<n>/)
+```
+:::

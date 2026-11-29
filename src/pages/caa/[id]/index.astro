@@ -1,6 +1,6 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Badge, Code } from "@astrojs/starlight/components";
+import { Aside, Badge, Code } from "@astrojs/starlight/components";
 import { bundle, loadBundles, mainModel } from "../../../bundles.ts";
 import { caaSidebar, url } from "../../../nav.ts";
 import { BADGE, badgeMarkdown } from "../../../gallery.ts";
@@ -37,6 +37,7 @@ const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
   <p><a href={url(`/caa/${b.id}/map/`)}>Open the argument map</a></p>
 
   <h2>Checks</h2>
+  {failed.length > 0 && <Aside type="danger" title="Checks failing">Failed: {failed.join(", ")}.</Aside>}
   <p>{checks.length - failed.length} of {checks.length} checks pass.</p>
   <table>
     {checks.map(([c, o]) => <tr><td>{c}</td><td>{o === "passed" ? "✅" : "❌"}</td></tr>)}
@@ -45,7 +46,8 @@ const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
   <h2>Made with</h2>
   <p>{mainModel(m)}, template {m.template.version}, {m.runs.runs} runs between {m.runs.first?.slice(0, 10)} and {m.runs.last?.slice(0, 10)}. <a href={url(`/caa/${b.id}/process/`)}>Process</a></p>
 
-  <h2>Badge</h2>
-  <p>To link here from the CAA's README: <img src={BADGE} alt="View in argunauts-atlas" style="vertical-align: middle" /></p>
-  <Code code={badge} lang="md" />
+  <Aside type="tip" title="Link here from the CAA's README">
+    <p><img src={BADGE} alt="View in argunauts-atlas" style="vertical-align: middle" /></p>
+    <Code code={badge} lang="md" />
+  </Aside>
 </StarlightPage>

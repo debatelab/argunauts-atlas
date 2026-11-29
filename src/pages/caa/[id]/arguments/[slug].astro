@@ -1,5 +1,6 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Aside } from "@astrojs/starlight/components";
 import "@argdown/web-components/style.css";
 import { render } from "../../../../argdown.ts";
 import { bundle, loadBundles } from "../../../../bundles.ts";
@@ -18,7 +19,7 @@ const many = here.length > 1;
     <tr>{many && <th>Argument</th>}<th>Formalized</th><th>Valid</th><th>Premises relevant</th><th>Declared relations</th></tr>
     {here.map(([title, v]) => <tr>{many && <td>{title}</td>}<td>{v.formalized ? "yes" : "no"}</td><td>{v.validity}</td><td>{v.relevance}</td><td>{v.relations}</td></tr>)}
   </table>}
-  <p>Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized.</p>
+  <Aside type="note">Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized.</Aside>
   <Fragment set:html={html} />
 </StarlightPage>
 <script>import "@argdown/web-components";</script>
