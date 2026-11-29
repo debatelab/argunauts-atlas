@@ -1,5 +1,5 @@
-// Copy of argumentation-analysis-template harness/toolkit/src/showcase/schema.ts (bundle schema 2,
-// RFC 0019), still accepting schema 1 bundles (which never contain relations "unknown"), and with the optional `license` the CAA repositories' harness adds (not yet in the template).
+// Copy of argunauts-starter harness/toolkit/src/showcase/schema.ts (bundle schema 2, RFC 0019),
+// still accepting schema 1 bundles (which never contain relations "unknown").
 /**
  * Showcase bundle schema (RFC 0015 §3, §4): `showcase.yaml` at the repository
  * root, and the bundle's `manifest.json`, `checks/verdicts.json` and

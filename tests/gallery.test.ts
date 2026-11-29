@@ -120,7 +120,7 @@ describe("unknown relations (schema 1 stopgap)", () => {
     mkdirSync(join(dir, "checks"));
     writeFileSync(join(dir, "checks/validate.json"), JSON.stringify({ results: [
       r("formalization.relation-unknown", "A"), r("formalization.relation-unchecked", "A", "info"),
-      r("formalization.relation-unknown", "B"), r("formalization.relation-fail", "B", "error"),
+      r("formalization.relation-unknown", "B"), r("formalization.relation-fails", "B", "error"),
     ] }));
     const out = undecidedRelations(dir, v);
     expect([out.arguments.A.relations, out.arguments.B.relations, out.arguments.C.relations]).toEqual(["unknown", "fail", "pass"]);
