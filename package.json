@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && astro check"
+    "typecheck": "astro sync && tsc --noEmit && astro check"
   },
   "engines": {
     "node": ">=22"
