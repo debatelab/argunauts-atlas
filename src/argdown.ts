@@ -6,7 +6,7 @@
  * failed checks on top (see styles.css).
  */
 import { argdown } from "@argdown/node";
-import type { Verdicts } from "./schema.ts";
+import type { GalleryVerdicts as Verdicts } from "./bundles.ts";
 
 /** Process of @argdown/node's `export-web-component`, without saving, with `status` after `export-svg`. */
 const PROCESS = [

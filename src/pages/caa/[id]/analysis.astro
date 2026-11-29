@@ -13,9 +13,10 @@ const verdicts = Object.values(b.verdicts.arguments);
 const count = <T,>(xs: T[], v: T) => xs.filter((x) => x === v).length;
 const z3 = (["validity", "relevance", "relations"] as const).map((k) => {
   const xs = verdicts.map((v) => v[k]);
-  return { k, pass: count(xs, "pass"), fail: count(xs, "fail"), skipped: count(xs, "skipped") };
+  return { k, pass: count(xs, "pass"), fail: count(xs, "fail"), skipped: count(xs, "skipped"), undecided: count(xs, "undecided") };
 });
 const label = { validity: "Valid", relevance: "Premises relevant", relations: "Declared relations" };
+const undecided = z3.some((r) => r.undecided > 0);
 const grounded = b.verdicts.edges.map((e) => e.grounded);
 ---
 <StarlightPage frontmatter={{ title: `Analysis: ${b.manifest.title}` }} sidebar={caaSidebar(b)}>
@@ -39,10 +40,10 @@ const grounded = b.verdicts.edges.map((e) => e.grounded);
   {verdicts.length > 0 && <>
     <h2>Arguments</h2>
     <table>
-      <tr><th></th><th>Pass</th><th>Fail</th><th>Skipped</th></tr>
-      {z3.map((r) => <tr><td>{label[r.k]}</td><td>{r.pass}</td><td>{r.fail}</td><td>{r.skipped}</td></tr>)}
+      <tr><th></th><th>Pass</th><th>Fail</th><th>Skipped</th>{undecided && <th>Undecided</th>}</tr>
+      {z3.map((r) => <tr><td>{label[r.k]}</td><td>{r.pass}</td><td>{r.fail}</td><td>{r.skipped}</td>{undecided && <td>{r.undecided}</td>}</tr>)}
     </table>
-    <Aside type="note">Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized.</Aside>
+    <Aside type="note">Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized{undecided && <>, "undecided" that Z3 could not decide the relation (e.g. a constant declared only in the other argument's file)</>}.</Aside>
   </>}
 
   {grounded.length > 0 && <>

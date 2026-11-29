@@ -7,13 +7,22 @@ import { Annotations, Manifest, SCHEMA, Verdicts } from "./schema.ts";
 
 export const CACHE = ".cache/bundles";
 
+/**
+ * Verdicts as the gallery shows them: a relations check Z3 could not decide is
+ * "undecided", not "fail" (see undecidedRelations).
+ */
+type ArgumentVerdict = Verdicts["arguments"][string];
+export type GalleryVerdicts = Omit<Verdicts, "arguments"> & {
+  arguments: Record<string, Omit<ArgumentVerdict, "relations"> & { relations: ArgumentVerdict["relations"] | "undecided" }>;
+};
+
 export interface Bundle {
   id: string; // <owner>-<repo>-<release>
   dir: string;
   fake: boolean;
   manifest: Manifest;
   tags: string[]; // manifest topics, then the tags of its gallery.yaml entry
-  verdicts: Verdicts;
+  verdicts: GalleryVerdicts;
   annotations: Record<string, Annotations>; // by doc name
   arguments: string[]; // argument slugs (file names in reconstructions/arguments/)
   rfcs: string[]; // first headings of process/rfcs/*.md
@@ -24,6 +33,29 @@ export interface Bundle {
 const read = (dir: string, file: string) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const names = (dir: string, ext: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).sort().map((f) => f.slice(0, -ext.length)) : [];
+
+/**
+ * Stopgap for a template export bug: verdicts.json records a declared relation
+ * that Z3 could not decide (warning `formalization.relation-unknown` in
+ * checks/validate.json, e.g. a constant declared only in the other argument's
+ * file) as "fail". Such a relations verdict becomes "undecided" when every
+ * relation warning or error for the argument is relation-unknown.
+ */
+export function undecidedRelations(dir: string, v: Verdicts): GalleryVerdicts {
+  const file = join(dir, "checks/validate.json");
+  if (!existsSync(file)) return v;
+  const results: { id: string; severity: string; message?: string }[] = JSON.parse(readFileSync(file, "utf8")).results ?? [];
+  const relationIssues = (title: string) => results.filter((r) =>
+    r.id.startsWith("formalization.relation") && r.severity !== "info" && r.message?.startsWith(`<${title}>`));
+  return {
+    ...v,
+    arguments: Object.fromEntries(Object.entries(v.arguments).map(([title, a]) => {
+      const issues = a.relations === "fail" ? relationIssues(title) : [];
+      const undecided = issues.length > 0 && issues.every((r) => r.id === "formalization.relation-unknown");
+      return [title, undecided ? { ...a, relations: "undecided" as const } : a];
+    })),
+  };
+}
 
 /** Corpora with the same content hashes form a variant group (RFC 0015 Terms). */
 export function variantHash(m: Manifest): string {
@@ -44,7 +76,7 @@ export function loadBundle(dir: string, id: string, extraTags: string[] = []): B
       id, dir, manifest,
       tags: mergeTags(manifest.topics, extraTags),
       fake: existsSync(join(dir, "..", `${id}.fake`)),
-      verdicts: Verdicts.parse(read(dir, "checks/verdicts.json")),
+      verdicts: undecidedRelations(dir, Verdicts.parse(read(dir, "checks/verdicts.json"))),
       annotations: Object.fromEntries(docs.map((d) => [d, Annotations.parse(read(dir, `annotations/${d}.json`))])),
       arguments: names(join(dir, "reconstructions/arguments"), ".argdown"),
       rfcs: names(join(dir, "process/rfcs"), ".md").map((f) =>
