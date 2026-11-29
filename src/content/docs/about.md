@@ -6,7 +6,7 @@ description: What the atlas shows and how to add a CAA.
 A **comprehensive argumentation analysis (CAA)** annotates the arguments in a set of
 source texts, maps them, and reconstructs and formalizes the key ones. Each CAA in
 this atlas was made with the
-[Argunauts template](https://github.com/debatelab/argunauts-template) by a team of
+[Argunauts template](https://github.com/debatelab/argunauts-starter) by a team of
 AI agents, and is published by its repository as a *showcase release*.
 
 For each CAA the atlas shows the argument map, the reconstructions with their
