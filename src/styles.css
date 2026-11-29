@@ -36,7 +36,10 @@
 /* Failing CAAs are hidden on the index unless the box is checked (RFC 0015 §6.4). */
 body:has(#show-failing:not(:checked)) .tile[data-failing] { display: none; }
 
-argdown-map { display: block; min-height: 24rem; }
+/* A fixed height, not min-height: the component's inner .map-view uses height: 100%, which a
+   min-height leaves unresolved, so very wide maps got a viewport only as tall as their SVG. */
+argdown-map { display: block; height: 24rem; }
+argdown-map [slot="map"], argdown-map [slot="map"] svg { height: 100%; }
 
 /* Failed checks on the map (classes from src/argdown.ts). Dotted borders and edges only,
    so the Argdown file's own colours stay. */
