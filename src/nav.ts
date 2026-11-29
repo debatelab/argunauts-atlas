@@ -1,5 +1,5 @@
 /** Site links (with the base path) and the sidebar of a CAA's pages. */
-import type { Bundle } from "./bundles.ts";
+import { argumentTitle, type Bundle } from "./bundles.ts";
 
 export const url = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 
@@ -25,9 +25,7 @@ export function caaSidebar(b: Bundle) {
 
 /** Argument pages, labelled with the argument's title (else the slug), in natural order. */
 function argumentLinks(b: Bundle, at: string) {
-  const title = (s: string) =>
-    Object.entries(b.verdicts.arguments).find(([, v]) => v.file === `reconstructions/arguments/${s}.argdown`)?.[0] ?? s;
   return b.arguments
-    .map((s) => ({ label: title(s), link: `${at}/arguments/${s}/` }))
+    .map((s) => ({ label: argumentTitle(b, s), link: `${at}/arguments/${s}/` }))
     .sort((x, y) => x.label.localeCompare(y.label, undefined, { numeric: true }));
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "../src/argdown.ts";
 import { CACHE, loadBundle, loadBundles } from "../src/bundles.ts";
 import { badgeMarkdown, galleryTags, mergeTags } from "../src/gallery.ts";
+import { fileTreeHtml, workTree } from "../src/worktree.ts";
 
 const bundles = loadBundles();
 const get = (name: string) => bundles.find((b) => b.id === `fake-${name}-showcase-1`)!;
@@ -88,5 +89,27 @@ describe("badge", () => {
   it("links the badge image to the CAA page", () => {
     expect(badgeMarkdown("https://x.org/caa/a-b-showcase-1/"))
       .toBe("[![View in argunauts-atlas](https://img.shields.io/badge/view_in-argunauts--atlas-3e8eaf)](https://x.org/caa/a-b-showcase-1/)");
+  });
+});
+
+describe("work tree", () => {
+  const page = (p: string) => `/caa/x/${p}`;
+  it("maps the bundle back to work/, directories first, with … for the rest", () => {
+    const t = workTree(get("medium"), page);
+    expect(t.children!.map((c) => c.name)).toEqual(["annotations", "reconstructions", "rfcs", "spec.md", "synopsis.md", "…"]);
+    const rec = t.children!.find((c) => c.name === "reconstructions")!;
+    expect(rec.children!.map((c) => c.name)).toEqual(["arguments", "main.argdown", "map.argdown"]);
+    const args = rec.children![0].children!;
+    expect(args).toHaveLength(10);
+    expect(args.at(-1)!.name).toBe("argument-10.argdown"); // natural order
+    expect(args[0].href).toBe("https://github.com/fake/medium/blob/showcase-1/work/reconstructions/arguments/argument-1.argdown");
+    expect(args[0].note?.href).toBe("/caa/x/arguments/argument-1/");
+    expect(t.children![0].children![0]).toMatchObject({ name: "debate.yml", note: { href: "/caa/x/corpus/debate/" } });
+  });
+
+  it("renders FileTree markup", () => {
+    const html = fileTreeHtml(workTree(get("small"), page));
+    expect(html).toMatch(/^<ul><li>work\/<ul>/);
+    expect(html).toContain("<li>…</li>");
   });
 });

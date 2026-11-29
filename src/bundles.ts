@@ -78,3 +78,9 @@ export const variants = (b: Bundle) => loadBundles().filter((x) => x.variant ===
 export function mainModel(m: Manifest): string {
   return m.runs.models_by_role["project-manager"]?.[0] ?? Object.values(m.runs.models_by_role)[0]?.[0] ?? "unknown";
 }
+
+/** Title of the argument in reconstructions/arguments/<slug>.argdown (its first, if several), else the slug. */
+export function argumentTitle(b: Bundle, slug: string): string {
+  const file = `reconstructions/arguments/${slug}.argdown`;
+  return Object.entries(b.verdicts.arguments).find(([, v]) => v.file === file)?.[0] ?? slug;
+}

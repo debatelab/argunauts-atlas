@@ -1,9 +1,10 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Aside, Badge, Code } from "@astrojs/starlight/components";
+import { Aside, Badge, Code, FileTree } from "@astrojs/starlight/components";
 import { bundle, loadBundles, mainModel } from "../../../bundles.ts";
 import { caaSidebar, url } from "../../../nav.ts";
 import { BADGE, badgeMarkdown } from "../../../gallery.ts";
+import { fileTreeHtml, workTree } from "../../../worktree.ts";
 
 export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
 const b = bundle(Astro.params.id!);
@@ -11,6 +12,7 @@ const m = b.manifest;
 const s = m.stats;
 const checks = Object.entries(m.checks.checks);
 const badge = badgeMarkdown(new URL(url(`/caa/${b.id}/`), Astro.site).href);
+const tree = fileTreeHtml(workTree(b, (p) => url(`/caa/${b.id}/${p}`)));
 const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
 ---
 <StarlightPage frontmatter={{ title: m.title, description: m.summary }} sidebar={caaSidebar(b)}>
@@ -24,6 +26,10 @@ const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
 
   <h2>Sources</h2>
   <ul>{m.corpus.map((c) => <li>{c.citation} {c.url && <a href={c.url}>Source</a>} ({c.words} words)</li>)}</ul>
+
+  <h2>Work directory</h2>
+  <p>The files of <code>work/</code> in the showcase bundle, linked to the repository at {m.release}; the rest of <code>work/</code> is in the repository only.</p>
+  <FileTree><Fragment set:html={tree} /></FileTree>
 
   <h2>Analysis</h2>
   <table>
