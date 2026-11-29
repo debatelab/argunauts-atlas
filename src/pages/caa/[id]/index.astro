@@ -18,7 +18,7 @@ const page = (p: string) => url(`/caa/${b.id}/${p}`);
 ---
 <StarlightPage frontmatter={{ title: m.title, description: m.summary, tableOfContents: false }} sidebar={caaSidebar(b)}>
   <p>
-    {b.failing ? <Badge text="checks failing" variant="danger" /> : <Badge text="checks pass" variant="success" />}
+    {b.failing ? <Badge text="✗ checks failing" variant="danger" /> : <Badge text="✓ checks pass" variant="success" />}
     {b.fake && <Badge text="fake data" variant="caution" />}
     {b.tags.map((t) => <Badge text={t} />)}
   </p>
