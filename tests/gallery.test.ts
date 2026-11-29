@@ -104,7 +104,7 @@ describe("work tree", () => {
     expect(args.at(-1)!.name).toBe("argument-10.argdown"); // natural order
     expect(args[0].href).toBe("https://github.com/fake/medium/blob/showcase-1/work/reconstructions/arguments/argument-1.argdown");
     expect(args[0].note?.href).toBe("/caa/x/arguments/argument-1/");
-    expect(t.children![0].children![0]).toMatchObject({ name: "debate.yml", note: { href: "/caa/x/corpus/debate/" } });
+    expect(t.children![0].children![0]).toMatchObject({ name: "debate.yml", note: { href: "/caa/x/annotation/debate/" } });
   });
 
   it("renders FileTree markup", () => {

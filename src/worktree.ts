@@ -35,7 +35,7 @@ function workFiles(b: Bundle, page: (p: string) => string): [string, Entry["note
     else out.push([`reconstructions/${f}`]);
   }
   for (const doc of Object.keys(b.annotations))
-    out.push([`annotations/${doc}.yml`, { text: `Corpus: ${doc}`, href: page(`corpus/${doc}/`) }]);
+    out.push([`annotations/${doc}.yml`, { text: `Annotation: ${doc}`, href: page(`annotation/${doc}/`) }]);
   return out;
 }
 

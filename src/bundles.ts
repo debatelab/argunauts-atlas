@@ -84,3 +84,12 @@ export function argumentTitle(b: Bundle, slug: string): string {
   const file = `reconstructions/arguments/${slug}.argdown`;
   return Object.entries(b.verdicts.arguments).find(([, v]) => v.file === file)?.[0] ?? slug;
 }
+
+/** Slug of an argument page from a verdict's file (`reconstructions/arguments/<slug>.argdown`). */
+export const argumentSlug = (file: string) => file.split("/").pop()!.replace(/\.argdown$/, "");
+
+/** Citation of the corpus file an annotated document annotates. */
+export function docCitation(b: Bundle, doc: string): string | undefined {
+  const source = b.annotations[doc]?.source;
+  return b.manifest.corpus.find((c) => source?.endsWith(c.file))?.citation;
+}

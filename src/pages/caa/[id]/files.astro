@@ -1,0 +1,16 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { FileTree } from "@astrojs/starlight/components";
+import { bundle, loadBundles } from "../../../bundles.ts";
+import { caaSidebar, url } from "../../../nav.ts";
+import { fileTreeHtml, workTree } from "../../../worktree.ts";
+
+export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const m = b.manifest;
+const tree = fileTreeHtml(workTree(b, (p) => url(`/caa/${b.id}/${p}`)));
+---
+<StarlightPage frontmatter={{ title: `Files: ${m.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
+  <p>The files of <code>work/</code> in the showcase bundle, linked to the <a href={`https://github.com/${m.repo}/tree/${m.release}`}>repository at {m.release}</a>; the rest of <code>work/</code> is in the repository only.</p>
+  <FileTree><Fragment set:html={tree} /></FileTree>
+</StarlightPage>

@@ -56,3 +56,6 @@ argdown-map {
 
 .span-text { white-space: pre-wrap; }
 .variants :is(td, th):not(:first-child) { white-space: nowrap; }
+
+/* Overview: a blank line between the cards and the README badge aside. */
+.card-grid + .starlight-aside { margin-top: 2.5rem; }

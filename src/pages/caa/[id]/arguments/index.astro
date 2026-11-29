@@ -1,0 +1,22 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Aside } from "@astrojs/starlight/components";
+import { argumentSlug, bundle, loadBundles } from "../../../../bundles.ts";
+import { caaSidebar, url } from "../../../../nav.ts";
+
+export const getStaticPaths = () => loadBundles().filter((b) => b.arguments.length).map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const rows = Object.entries(b.verdicts.arguments)
+  .filter(([, v]) => b.arguments.includes(argumentSlug(v.file)))
+  .sort(([x], [y]) => x.localeCompare(y, undefined, { numeric: true }));
+---
+<StarlightPage frontmatter={{ title: `Arguments: ${b.manifest.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
+  <table>
+    <tr><th>Argument</th><th>Formalized</th><th>Valid</th><th>Premises relevant</th><th>Declared relations</th></tr>
+    {rows.map(([title, v]) => <tr>
+      <td><a href={url(`/caa/${b.id}/arguments/${argumentSlug(v.file)}/`)}>{title}</a></td>
+      <td>{v.formalized ? "yes" : "no"}</td><td>{v.validity}</td><td>{v.relevance}</td><td>{v.relations}</td>
+    </tr>)}
+  </table>
+  <Aside type="note">Checked with the Z3 theorem prover when the CAA was exported; "skipped" means not formalized.</Aside>
+</StarlightPage>

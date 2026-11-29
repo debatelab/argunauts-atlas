@@ -12,9 +12,6 @@ const { html } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdict
 <StarlightPage frontmatter={{ title: `Map: ${b.manifest.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
   <Fragment set:html={html} />
   <p class="legend"><span class="fail">Dotted purple-pink border</span>: one of the argument's checks fails · dotted edge: the edge's grounding check fails</p>
-  {b.arguments.length > 0 && <>
-    <h2>Reconstructed arguments</h2>
-    <ul>{Object.entries(b.verdicts.arguments).map(([title, v]) => <li><a href={url(`/caa/${b.id}/arguments/${v.file.split("/").pop()!.replace(/\.argdown$/, "")}/`)}>{title}</a></li>)}</ul>
-  </>}
+  {b.arguments.length > 0 && <p><a href={url(`/caa/${b.id}/arguments/`)}>All reconstructed arguments</a></p>}
 </StarlightPage>
 <script>import "@argdown/web-components";</script>

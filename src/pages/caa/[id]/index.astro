@@ -1,21 +1,22 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Aside, Badge, Code, FileTree } from "@astrojs/starlight/components";
+import { Aside, Badge, CardGrid, Code, LinkCard } from "@astrojs/starlight/components";
 import { bundle, loadBundles, mainModel } from "../../../bundles.ts";
 import { caaSidebar, url } from "../../../nav.ts";
 import { BADGE, badgeMarkdown } from "../../../gallery.ts";
-import { fileTreeHtml, workTree } from "../../../worktree.ts";
 
 export const getStaticPaths = () => loadBundles().map((b) => ({ params: { id: b.id } }));
 const b = bundle(Astro.params.id!);
 const m = b.manifest;
 const s = m.stats;
-const checks = Object.entries(m.checks.checks);
+const checks = Object.values(m.checks.checks);
+const passed = checks.filter((o) => o === "passed").length;
+const docs = Object.keys(b.annotations).length;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const badge = badgeMarkdown(new URL(url(`/caa/${b.id}/`), Astro.site).href);
-const tree = fileTreeHtml(workTree(b, (p) => url(`/caa/${b.id}/${p}`)));
-const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
+const page = (p: string) => url(`/caa/${b.id}/${p}`);
 ---
-<StarlightPage frontmatter={{ title: m.title, description: m.summary }} sidebar={caaSidebar(b)}>
+<StarlightPage frontmatter={{ title: m.title, description: m.summary, tableOfContents: false }} sidebar={caaSidebar(b)}>
   <p>
     {b.failing ? <Badge text="checks failing" variant="danger" /> : <Badge text="checks pass" variant="success" />}
     {b.fake && <Badge text="fake data" variant="caution" />}
@@ -23,34 +24,16 @@ const failed = checks.filter(([, o]) => o !== "passed").map(([c]) => c);
   </p>
   <p>{m.summary}</p>
   <p>By {m.authors.map((a) => `${a.name} (${a.role})`).join(", ")}. <a href={`https://github.com/${m.repo}/tree/${m.release}`}>Repository at {m.release}</a>.</p>
+  <p>{m.corpus.length === 1 ? "Source" : "Sources"}: {m.corpus.map((c, i) => <>{i > 0 && "; "}{c.citation} {c.url && <a href={c.url}>Link</a>} ({c.words.toLocaleString("en")} words)</>)}</p>
 
-  <h2>Sources</h2>
-  <ul>{m.corpus.map((c) => <li>{c.citation} {c.url && <a href={c.url}>Source</a>} ({c.words} words)</li>)}</ul>
-
-  <h2>Work directory</h2>
-  <p>The files of <code>work/</code> in the showcase bundle, linked to the repository at {m.release}; the rest of <code>work/</code> is in the repository only.</p>
-  <FileTree><Fragment set:html={tree} /></FileTree>
-
-  <h2>Analysis</h2>
-  <table>
-    <tr><td>Arguments</td><td>{s.arguments}</td></tr>
-    <tr><td>Claims</td><td>{s.claims}</td></tr>
-    <tr><td>Reconstructed</td><td>{s.reconstructed}</td></tr>
-    <tr><td>Formalized</td><td>{s.formalized}</td></tr>
-    <tr><td>Support / attack relations</td><td>{s.supports} / {s.attacks}</td></tr>
-    <tr><td>Annotated spans</td><td>{s.spans} ({Math.round(s.coverage * 100)}% of the text)</td></tr>
-  </table>
-  <p><a href={url(`/caa/${b.id}/map/`)}>Open the argument map</a></p>
-
-  <h2>Checks</h2>
-  {failed.length > 0 && <Aside type="danger" title="Checks failing">Failed: {failed.join(", ")}.</Aside>}
-  <p>{checks.length - failed.length} of {checks.length} checks pass.</p>
-  <table>
-    {checks.map(([c, o]) => <tr><td>{c}</td><td>{o === "passed" ? "✅" : "❌"}</td></tr>)}
-  </table>
-
-  <h2>Made with</h2>
-  <p>{mainModel(m)}, template {m.template.version}, {m.runs.runs} runs between {m.runs.first?.slice(0, 10)} and {m.runs.last?.slice(0, 10)}. <a href={url(`/caa/${b.id}/process/`)}>Process</a></p>
+  <CardGrid>
+    <LinkCard title="Map" href={page("map/")} description={`${plural(s.arguments, "argument")}, ${plural(s.claims, "claim")}, ${s.supports} supports / ${s.attacks} attacks`} />
+    {b.arguments.length > 0 && <LinkCard title="Arguments" href={page("arguments/")} description={`${s.reconstructed} reconstructed, ${s.formalized} formalized`} />}
+    {docs > 0 && <LinkCard title="Annotation" href={page("annotation/")} description={`${plural(docs, "document")}, ${plural(s.spans, "span")}, ${Math.round(s.coverage * 100)}% of the text`} />}
+    <LinkCard title="Analysis" href={page("analysis/")} description={`${passed} of ${checks.length} checks pass`} />
+    <LinkCard title="Files" href={page("files/")} description="The work/ files in the bundle" />
+    <LinkCard title="Process" href={page("process/")} description={`${mainModel(m)}, ${plural(m.runs.runs, "run")}`} />
+  </CardGrid>
 
   <Aside type="tip" title="Link here from the CAA's README">
     <p><img src={BADGE} alt="View in argunauts-atlas" style="vertical-align: middle" /></p>

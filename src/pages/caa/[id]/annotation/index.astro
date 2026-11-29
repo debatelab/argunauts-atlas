@@ -1,0 +1,25 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { bundle, docCitation, loadBundles } from "../../../../bundles.ts";
+import { caaSidebar, url } from "../../../../nav.ts";
+
+export const getStaticPaths = () => loadBundles().filter((b) => Object.keys(b.annotations).length).map((b) => ({ params: { id: b.id } }));
+const b = bundle(Astro.params.id!);
+const docs = Object.entries(b.annotations).map(([doc, a]) => ({
+  doc,
+  citation: docCitation(b, doc),
+  spans: a.items.filter((i) => i.kind !== "section").length,
+  url: a.url,
+}));
+---
+<StarlightPage frontmatter={{ title: `Annotation: ${b.manifest.title}`, tableOfContents: false }} sidebar={caaSidebar(b)}>
+  <p>The annotated passages of each source document.</p>
+  <table>
+    <tr><th>Document</th><th>Source</th><th>Spans</th></tr>
+    {docs.map((d) => <tr>
+      <td><a href={url(`/caa/${b.id}/annotation/${d.doc}/`)}>{d.doc}</a></td>
+      <td>{d.citation} <a href={d.url}>Full text</a></td>
+      <td>{d.spans}</td>
+    </tr>)}
+  </table>
+</StarlightPage>

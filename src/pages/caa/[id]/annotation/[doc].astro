@@ -1,16 +1,16 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { bundle, loadBundles } from "../../../../bundles.ts";
+import { bundle, docCitation, loadBundles } from "../../../../bundles.ts";
 import { caaSidebar } from "../../../../nav.ts";
 
 export const getStaticPaths = () => loadBundles().flatMap((b) => Object.keys(b.annotations).map((doc) => ({ params: { id: b.id, doc } })));
 const b = bundle(Astro.params.id!);
 const a = b.annotations[Astro.params.doc!];
-const citation = b.manifest.corpus.find((c) => a.source.endsWith(c.file))?.citation;
+const citation = docCitation(b, Astro.params.doc!);
 const label = (i: { id: string; labels?: string[] }) => i.labels?.join(", ") || i.id;
 const spans = a.items.filter((i) => i.kind !== "section").sort((x, y) => x.lines[0] - y.lines[0]);
 ---
-<StarlightPage frontmatter={{ title: `Corpus: ${Astro.params.doc}` }} sidebar={caaSidebar(b)}>
+<StarlightPage frontmatter={{ title: `Annotation: ${Astro.params.doc}` }} sidebar={caaSidebar(b)}>
   <p>{citation} Only the annotated passages are shown; <a href={a.url}>full text in the repository</a>.</p>
   {spans.map((i) => <section>
     <h3 id={i.id}>{i.kind === "claim" ? `[${label(i)}]` : `<${label(i)}>`}</h3>

@@ -3,8 +3,13 @@ import { argumentTitle, type Bundle } from "./bundles.ts";
 
 export const url = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 
+/**
+ * Overview and its subpages, the same as the cards on the overview. Arguments and Annotation
+ * are groups: their index first, then one page per argument or annotated document.
+ */
 export function caaSidebar(b: Bundle) {
   const at = `/caa/${b.id}`;
+  const docs = Object.keys(b.annotations);
   return [
     { label: "Atlas", link: "/" },
     {
@@ -13,9 +18,23 @@ export function caaSidebar(b: Bundle) {
         { label: "Overview", link: `${at}/` },
         { label: "Map", link: `${at}/map/` },
         ...(b.arguments.length
-          ? [{ label: "Arguments", collapsed: b.arguments.length > 12, items: argumentLinks(b, at) }]
+          ? [{
+              label: "Arguments",
+              collapsed: b.arguments.length > 12,
+              items: [{ label: "All arguments", link: `${at}/arguments/` }, ...argumentLinks(b, at)],
+            }]
           : []),
-        ...Object.keys(b.annotations).map((d) => ({ label: `Corpus: ${d}`, link: `${at}/corpus/${d}/` })),
+        ...(docs.length
+          ? [{
+              label: "Annotation",
+              items: [
+                { label: "All documents", link: `${at}/annotation/` },
+                ...docs.map((d) => ({ label: d, link: `${at}/annotation/${d}/` })),
+              ],
+            }]
+          : []),
+        { label: "Analysis", link: `${at}/analysis/` },
+        { label: "Files", link: `${at}/files/` },
         { label: "Process", link: `${at}/process/` },
       ],
     },
