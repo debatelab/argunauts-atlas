@@ -32,7 +32,7 @@ jobs:
       - uses: withastro/action@v6
         with:
           node-version: 22
-          build-cmd: npm run fetch && npm test && npm run build
+          build-cmd: npm run fetch && npm run typecheck && npm test && npm run build
 
   # Off while the repository is private: set the repository variable DEPLOY=true
   # and re-enable Pages (Settings → Pages → GitHub Actions) to publish.
