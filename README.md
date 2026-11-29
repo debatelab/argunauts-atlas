@@ -1,7 +1,7 @@
 # Argunauts Atlas
 
 Static site listing comprehensive argumentation analyses (CAAs) made with the
-[Argunauts template](https://github.com/debatelab/argunauts-template), from their
+[Argunauts template](https://github.com/debatelab/argunauts-starter), from their
 showcase releases (RFC 0015). Served at <https://debatelab.github.io/argunauts-atlas>.
 
 ## Add a CAA
@@ -41,7 +41,7 @@ npm run fake         # regenerate the four fake bundles in fixtures/
 |---|---|
 | `scripts/fetch.ts` | Downloads release assets (`gh`), or unpacks `fixtures/` |
 | `scripts/fake-bundles.ts` | Four seeded fake bundles for development and tests |
-| `src/schema.ts` | Bundle schema 1, copied from the template (`harness/toolkit/src/showcase/schema.ts`) |
+| `src/schema.ts` | Bundle schema 2 (still reads 1), copied from the template (`harness/toolkit/src/showcase/schema.ts`) |
 | `src/bundles.ts` | Loads, checks and groups bundles |
 | `src/argdown.ts` | Argdown's own export to `<argdown-map>`, plus verdict colours |
 | `src/pages/` | Index, CAA pages (overview, map, arguments, corpus, process), variants |
@@ -54,6 +54,6 @@ of our own. Design decisions are recorded here once real CAAs are in the atlas.
 ## License
 
 Code: [GNU Affero General Public License v3.0 or later](LICENSE), as in the
-[Argunauts template](https://github.com/debatelab/argunauts-template), from which
+[Argunauts template](https://github.com/debatelab/argunauts-starter), from which
 `src/schema.ts` is copied. CAA content shown on the site remains under the
 license of its source repository.
