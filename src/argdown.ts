@@ -1,16 +1,23 @@
 /**
  * Argdown → <argdown-map> HTML and SVG, with @argdown/node's own export
- * (export-dot → export-svg → export-web-component). The only addition is
- * `status`: CSS classes on the SVG's groups of arguments and edges whose checks
- * fail, so the map keeps the Argdown file's own colours and the page styles
- * failed checks on top (see styles.css).
+ * (export-dot → export-svg → export-web-component). Two additions:
+ * - `map-sections`: the map's groups come from main.argdown without the
+ *   reconstructions (arguments/*.argdown), i.e. from the map as the mapper
+ *   wrote it. Argdown moves an argument into whichever heading is current
+ *   where its premise-conclusion structure is read, so with the reconstructions
+ *   included after map.argdown every reconstructed argument would land in the
+ *   map's last section (argunauts-starter#16).
+ * - `status`: CSS classes on the SVG's groups of arguments and edges whose
+ *   checks fail, so the map keeps the Argdown file's own colours and the page
+ *   styles failed checks on top (see styles.css).
  */
-import { argdown } from "@argdown/node";
+import { readFileSync } from "node:fs";
+import { argdown, IncludePlugin } from "@argdown/node";
 import type { Verdicts } from "./schema.ts";
 
-/** Process of @argdown/node's `export-web-component`, without saving, with `status` after `export-svg`. */
+/** Process of @argdown/node's `export-web-component`, without saving, with `map-sections` after `build-model` and `status` after `export-svg`. */
 const PROCESS = [
-  "load-file", "parse-input", "build-model", "build-map", "transform-closed-groups",
+  "load-file", "parse-input", "build-model", "map-sections", "build-map", "transform-closed-groups",
   "colorize", "export-dot", "export-svg", "status", "highlight-source", "export-web-component",
 ];
 
@@ -54,6 +61,47 @@ argdown.addPlugin({
   },
 } as any, "status");
 
+/** An @include of a reconstruction: a line `@include(arguments/….argdown)`. */
+const RECONSTRUCTION_INCLUDE = /^[ \t]*@include\((?:\.\/)?arguments\/[^)]*\)[ \t]*$/gm;
+
+// `load-map-only`: like `load-file`, but drops the reconstruction includes before resolving the others.
+argdown.addPlugin({
+  name: "LoadMapOnlyPlugin",
+  run(request: any) {
+    request.input = readFileSync(request.inputPath, "utf8").replace(RECONSTRUCTION_INCLUDE, "");
+  },
+} as any, "load-map-only");
+argdown.addPlugin(new IncludePlugin(), "load-map-only");
+
+/** The model of `file` without its reconstructions; memoized per file. */
+const mapOnlyMemo = new Map<string, Promise<any>>();
+function mapOnly(file: string): Promise<any> {
+  if (!mapOnlyMemo.has(file)) {
+    mapOnlyMemo.set(file, argdown.runAsync({ inputPath: file, process: ["load-map-only", "parse-input", "build-model"], logLevel: "error" } as any));
+  }
+  return mapOnlyMemo.get(file)!;
+}
+
+// `map-sections`: every argument and statement gets the section it has in the map-only model, or none.
+// The section objects themselves are reused, so their ids, nesting and data ({isGroup}, {isClosed}, tags) carry over.
+argdown.addPlugin({
+  name: "MapSectionsPlugin",
+  run(request: any, response: any) {
+    const m = request.mapOnly;
+    if (!m) return;
+    response.sections = m.sections ?? [];
+    for (const a of Object.values<any>(response.arguments ?? {})) a.section = m.arguments?.[a.title]?.section ?? null;
+    for (const s of Object.values<any>(response.statements ?? {})) s.section = m.statements?.[s.title]?.section ?? null;
+  },
+} as any, "map-sections");
+
+/** Argdown's map of `file` (nodes nested in their groups), without rendering it. */
+export async function buildMap(file: string): Promise<any> {
+  const PRE = PROCESS.slice(0, PROCESS.indexOf("build-map") + 1);
+  const response: any = await argdown.runAsync({ inputPath: file, process: PRE, logLevel: "error", mapOnly: await mapOnly(file) } as any);
+  return response.map;
+}
+
 export interface Rendered { html: string; svg: string }
 
 const memo = new Map<string, Promise<Rendered>>();
@@ -70,6 +118,7 @@ async function run(file: string, verdicts: Verdicts, view: "map" | "source"): Pr
     inputPath: file,
     process: PROCESS,
     logLevel: "error",
+    mapOnly: await mapOnly(file),
     verdicts,
     webComponent: {
       initialView: view,

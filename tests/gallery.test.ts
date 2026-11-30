@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as tar from "tar";
 import { describe, expect, it } from "vitest";
-import { render } from "../src/argdown.ts";
+import { buildMap, render } from "../src/argdown.ts";
 import { loadBundle, loadBundles, undecidedRelations } from "../src/bundles.ts";
 import { badgeMarkdown, galleryTags, mergeTags } from "../src/gallery.ts";
 import { fileTreeHtml, workTree } from "../src/worktree.ts";
@@ -107,6 +107,37 @@ describe("maps", () => {
     const b = get("medium");
     const { svg } = await render(`${b.dir}/reconstructions/main.argdown`, b.verdicts, "map");
     expect(svg).not.toContain("#9aa5b1"); // the old overlay's grey
+  });
+});
+
+describe("map sections", () => {
+  /** Node title → its group path ("A > A1"), "-" outside all groups. */
+  const groups = async (file: string) => {
+    const out: Record<string, string> = {};
+    const walk = (ns: any[], g?: string): void => ns.forEach((n) =>
+      n.children ? walk(n.children, g ? `${g} > ${n.labelTitle}` : n.labelTitle) : (out[n.title] = g ?? "-"));
+    walk((await buildMap(file)).nodes);
+    return out;
+  };
+
+  it("reconstructed arguments keep the section map.argdown gives them", async () => {
+    const dir = `${get("large").dir}/reconstructions`;
+    const main = await groups(`${dir}/main.argdown`), map = await groups(`${dir}/map.argdown`);
+    expect(new Set(Object.values(map)).size).toBe(3);
+    for (const [title, g] of Object.entries(map)) expect([title, main[title]]).toEqual([title, g]);
+    // Nodes only in reconstructions (their premises) are in no section.
+    for (const title of Object.keys(main).filter((t) => !(t in map))) expect(main[title]).toBe("-");
+  });
+
+  it("keeps nested sections apart", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gallery-"));
+    mkdirSync(join(dir, "arguments"));
+    writeFileSync(join(dir, "map.argdown"),
+      "# A\n\n<a1>: x.\n  +> [c]: c.\n\n## A1\n\n<a2>: y.\n  -> [c]\n\n# B\n\n<b1>: z.\n  +> [d]: d.\n");
+    writeFileSync(join(dir, "arguments/a2.argdown"), "<a2>\n\n(1) q\n----\n(2) [r]: r.\n  -> [c]\n");
+    writeFileSync(join(dir, "arguments/b1.argdown"), "<b1>\n\n(1) p\n----\n(2) [d]\n");
+    writeFileSync(join(dir, "main.argdown"), "@include(map.argdown)\n@include(arguments/a2.argdown)\n@include(arguments/b1.argdown)\n");
+    expect(await groups(join(dir, "main.argdown"))).toEqual({ a1: "A", c: "A", a2: "A > A1", b1: "B", d: "B", r: "-" });
   });
 });
 
