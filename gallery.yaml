@@ -12,6 +12,8 @@ entries:
     release: showcase-1
   - repo: ggbetz/caa-moral-maze-welfare-state
     release: showcase-1
+  - repo: ggbetz/caa-netzdebatte-bge
+    release: showcase-1
 #  - repo: <owner>/<repo>
 #    release: showcase-<n>
 #    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
