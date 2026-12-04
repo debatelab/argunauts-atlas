@@ -14,6 +14,7 @@ entries:
     release: showcase-1
   - repo: ggbetz/caa-netzdebatte-bge
     release: showcase-1
+    tags: [de]
 #  - repo: <owner>/<repo>
 #    release: showcase-<n>
 #    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
