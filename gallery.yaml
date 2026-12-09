@@ -16,7 +16,7 @@ entries:
     release: showcase-1
     tags: [de]
   - repo: ggbetz/caa-google-vs-oracle-2010
-    release: showcase-1
+    release: showcase-2
 #  - repo: <owner>/<repo>
 #    release: showcase-<n>
 #    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
