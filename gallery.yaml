@@ -19,6 +19,9 @@ entries:
     release: showcase-3
   - repo: ggbetz/caa-roomfordebate-jailrecord-employer
     release: showcase-2
+  - repo: ggbetz/caa-netzdebatte-g9-vs-g8
+    release: showcase-1
+    tags: [de]
 #  - repo: <owner>/<repo>
 #    release: showcase-<n>
 #    tags: [censorship, free speech]   # optional, shown after the topics in showcase.yaml
